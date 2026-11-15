@@ -1,0 +1,10 @@
+{
+  "uuid": "win-clipboard@local",
+  "name": "Windows Clipboard (Win+V)",
+  "description": "Clipboard history like Windows: press Super+V to see everything you copied (text and images), pin items, delete them, and paste with one click.",
+  "shell-version": [
+    "45",
+    "46"
+  ],
+  "version": 1
+}
