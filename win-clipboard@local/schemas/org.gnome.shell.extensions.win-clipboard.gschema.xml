@@ -5,5 +5,15 @@
       <default><![CDATA[['<Super>v']]]></default>
       <summary>Shortcut that opens the clipboard history</summary>
     </key>
+    <key name="history-size" type="i">
+      <range min="5" max="500"/>
+      <default>50</default>
+      <summary>How many unpinned items to keep</summary>
+    </key>
+    <key name="keep-history" type="b">
+      <default>true</default>
+      <summary>Keep history after logout/restart</summary>
+      <description>When off, only pinned items survive a restart (exactly like Windows).</description>
+    </key>
   </schema>
 </schemalist>
