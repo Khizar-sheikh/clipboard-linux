@@ -2,6 +2,7 @@
 // entries (newest first), handles pinning and saves everything to disk.
 
 import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
@@ -23,6 +24,13 @@ export class ClipboardHistory {
 
         this.items = [];          // {id, kind:'text'|'image', text?, file?, mime?, hash, pinned, time}
 
+        this._settingsIds = [
+            settings.connect('changed::history-size', () => {
+                this._trim();
+                this._changed();
+            }),
+        ];
+
         this._selection = global.display.get_selection();
         this._ownerChangedId = this._selection.connect('owner-changed', (sel, type) => {
             if (type !== Meta.SelectionType.SELECTION_CLIPBOARD)
@@ -43,6 +51,8 @@ export class ClipboardHistory {
         if (this._ownerChangedId)
             this._selection.disconnect(this._ownerChangedId);
         this._ownerChangedId = 0;
+        this._settingsIds.forEach(id => this._settings.disconnect(id));
+        this._settingsIds = [];
         if (this._readId)
             GLib.source_remove(this._readId);
         this._readId = 0;
@@ -113,11 +123,62 @@ export class ClipboardHistory {
         entry.pinned = false;
         entry.time = Date.now();
         this.items.unshift(entry);
+        this._trim();
         this._changed();
     }
 
+    _trim() {
+        const max = Math.max(1, this._settings.get_int('history-size'));
+        let unpinned = 0;
+        const keep = [];
+        for (const item of this.items) {
+            if (item.pinned || ++unpinned <= max)
+                keep.push(item);
+            else
+                this._deleteFiles(item);
+        }
+        this.items = keep;
+    }
+
+    _deleteFiles(item) {
+        if (item.kind !== 'image' || !item.file)
+            return;
+        if (this.items.some(i => i !== item && i.file === item.file))
+            return;
+        try {
+            Gio.File.new_for_path(item.file).delete(null);
+        } catch {}
+    }
+
+    // ---- actions used by the popup ------------------------------------------
+
     get(id) {
         return this.items.find(i => i.id === id) ?? null;
+    }
+
+    remove(id) {
+        const idx = this.items.findIndex(i => i.id === id);
+        if (idx < 0)
+            return;
+        const [item] = this.items.splice(idx, 1);
+        this._deleteFiles(item);
+        this._changed();
+    }
+
+    togglePin(id) {
+        const item = this.get(id);
+        if (!item)
+            return;
+        item.pinned = !item.pinned;
+        this._changed();
+    }
+
+    /** Like Windows "Clear all": removes everything except pinned items. */
+    clearUnpinned() {
+        const removed = this.items.filter(i => !i.pinned);
+        this.items = this.items.filter(i => i.pinned);
+        removed.forEach(i => this._deleteFiles(i));
+        this._changed();
     }
 
 }
