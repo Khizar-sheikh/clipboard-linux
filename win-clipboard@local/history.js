@@ -2,9 +2,16 @@
 // entries (newest first), handles pinning and saves everything to disk.
 
 import GLib from 'gi://GLib';
+import Meta from 'gi://Meta';
 import St from 'gi://St';
 
 const CLIP = St.ClipboardType.CLIPBOARD;
+
+const MAX_TEXT_LENGTH = 4 * 1024 * 1024;   // same limit as Windows (4 MB)
+function isText(mime) {
+    return mime === 'UTF8_STRING' || mime === 'STRING' || mime === 'TEXT' ||
+        mime === 'text/plain' || mime.startsWith('text/plain;');
+}
 
 export class ClipboardHistory {
     constructor(settings) {
@@ -12,13 +19,33 @@ export class ClipboardHistory {
         this._clipboard = St.Clipboard.get_default();
         this._listeners = new Set();
         this._destroyed = false;
+        this._readId = 0;
 
         this.items = [];          // {id, kind:'text'|'image', text?, file?, mime?, hash, pinned, time}
 
+        this._selection = global.display.get_selection();
+        this._ownerChangedId = this._selection.connect('owner-changed', (sel, type) => {
+            if (type !== Meta.SelectionType.SELECTION_CLIPBOARD)
+                return;
+            // Small debounce: some apps set the clipboard several times in a row.
+            if (this._readId)
+                GLib.source_remove(this._readId);
+            this._readId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 60, () => {
+                this._readId = 0;
+                this._readClipboard();
+                return GLib.SOURCE_REMOVE;
+            });
+        });
     }
 
     destroy() {
         this._destroyed = true;
+        if (this._ownerChangedId)
+            this._selection.disconnect(this._ownerChangedId);
+        this._ownerChangedId = 0;
+        if (this._readId)
+            GLib.source_remove(this._readId);
+        this._readId = 0;
         this._listeners.clear();
     }
 
@@ -44,6 +71,37 @@ export class ClipboardHistory {
     }
 
     // ---- reading the clipboard ------------------------------------------------
+
+    _readClipboard() {
+        if (this._destroyed)
+            return;
+        const mimes = this._clipboard.get_mimetypes(CLIP) ?? [];
+        if (mimes.length === 0)
+            return;
+
+        if (mimes.some(isText)) {
+            this._clipboard.get_text(CLIP, (_cb, text) => {
+                if (!this._destroyed && text)
+                    this._addText(text);
+            });
+            return;
+        }
+    }
+
+    _addText(text) {
+        if (text.length > MAX_TEXT_LENGTH)
+            return;
+        const hash = GLib.compute_checksum_for_string(GLib.ChecksumType.SHA256, text, -1);
+        this._add({kind: 'text', text, hash});
+    }
+
+    _add(entry) {
+        entry.id = GLib.uuid_string_random();
+        entry.pinned = false;
+        entry.time = Date.now();
+        this.items.unshift(entry);
+        this._changed();
+    }
 
     get(id) {
         return this.items.find(i => i.id === id) ?? null;
