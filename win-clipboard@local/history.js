@@ -8,6 +8,9 @@ import St from 'gi://St';
 
 const CLIP = St.ClipboardType.CLIPBOARD;
 
+// Password managers (KeePassXC, etc.) mark secrets with this type; never record them.
+const SECRET_MIMES = ['x-kde-passwordManagerHint'];
+
 const MAX_TEXT_LENGTH = 4 * 1024 * 1024;   // same limit as Windows (4 MB)
 function isText(mime) {
     return mime === 'UTF8_STRING' || mime === 'STRING' || mime === 'TEXT' ||
@@ -87,6 +90,8 @@ export class ClipboardHistory {
             return;
         const mimes = this._clipboard.get_mimetypes(CLIP) ?? [];
         if (mimes.length === 0)
+            return;
+        if (mimes.some(m => SECRET_MIMES.includes(m)))
             return;
 
         if (mimes.some(isText)) {
