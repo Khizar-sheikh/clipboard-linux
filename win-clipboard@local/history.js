@@ -95,7 +95,20 @@ export class ClipboardHistory {
         this._add({kind: 'text', text, hash});
     }
 
+    _moveToTop(kind, hash) {
+        const idx = this.items.findIndex(i => i.kind === kind && i.hash === hash);
+        if (idx < 0)
+            return false;
+        const [item] = this.items.splice(idx, 1);
+        item.time = Date.now();
+        this.items.unshift(item);
+        this._changed();
+        return true;
+    }
+
     _add(entry) {
+        if (this._moveToTop(entry.kind, entry.hash))
+            return;
         entry.id = GLib.uuid_string_random();
         entry.pinned = false;
         entry.time = Date.now();
