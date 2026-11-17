@@ -18,6 +18,10 @@ const SECRET_MIMES = ['x-kde-passwordManagerHint'];
 
 const MAX_TEXT_LENGTH = 4 * 1024 * 1024;   // same limit as Windows (4 MB)
 const MAX_IMAGE_BYTES = 32 * 1024 * 1024;
+const SAVE_DELAY_MS = 400;
+
+const encoder = new TextEncoder();
+
 function isText(mime) {
     return mime === 'UTF8_STRING' || mime === 'STRING' || mime === 'TEXT' ||
         mime === 'text/plain' || mime.startsWith('text/plain;');
@@ -30,11 +34,13 @@ export class ClipboardHistory {
         this._listeners = new Set();
         this._destroyed = false;
         this._readId = 0;
+        this._saveId = 0;
 
         this.items = [];          // {id, kind:'text'|'image', text?, file?, mime?, hash, pinned, time}
 
         this._dir = GLib.build_filenamev([GLib.get_user_data_dir(), 'win-clipboard']);
         this._imageDir = GLib.build_filenamev([this._dir, 'images']);
+        this._dataFile = GLib.build_filenamev([this._dir, 'history.json']);
         GLib.mkdir_with_parents(this._imageDir, 0o700);
         GLib.chmod(this._dir, 0o700);
 
@@ -43,6 +49,7 @@ export class ClipboardHistory {
                 this._trim();
                 this._changed();
             }),
+            settings.connect('changed::keep-history', () => this._changed()),
         ];
 
         this._selection = global.display.get_selection();
@@ -70,6 +77,11 @@ export class ClipboardHistory {
         if (this._readId)
             GLib.source_remove(this._readId);
         this._readId = 0;
+        if (this._saveId) {
+            GLib.source_remove(this._saveId);
+            this._saveId = 0;
+            this._saveNow(true);
+        }
         this._listeners.clear();
     }
 
@@ -85,6 +97,7 @@ export class ClipboardHistory {
     }
 
     _changed() {
+        this._scheduleSave();
         for (const cb of this._listeners) {
             try {
                 cb();
@@ -228,4 +241,39 @@ export class ClipboardHistory {
         this._changed();
     }
 
+    _scheduleSave() {
+        if (this._saveId)
+            return;
+        this._saveId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, SAVE_DELAY_MS, () => {
+            this._saveId = 0;
+            this._saveNow(false);
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _saveNow(sync) {
+        // Like Windows, pinned items always survive a restart. Everything else
+        // is kept only when "keep-history" is on (default).
+        const keepAll = this._settings.get_boolean('keep-history');
+        const items = keepAll ? this.items : this.items.filter(i => i.pinned);
+        const json = JSON.stringify({version: 1, items});
+        const bytes = new GLib.Bytes(encoder.encode(json));
+        const file = Gio.File.new_for_path(this._dataFile);
+        const flags = Gio.FileCreateFlags.PRIVATE | Gio.FileCreateFlags.REPLACE_DESTINATION;
+        try {
+            if (sync) {
+                file.replace_contents(bytes.toArray(), null, false, flags, null);
+            } else {
+                file.replace_contents_bytes_async(bytes, null, false, flags, null, (f, res) => {
+                    try {
+                        f.replace_contents_finish(res);
+                    } catch (e) {
+                        logError(e, 'win-clipboard: could not save history');
+                    }
+                });
+            }
+        } catch (e) {
+            logError(e, 'win-clipboard: could not save history');
+        }
+    }
 }
