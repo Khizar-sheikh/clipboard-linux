@@ -20,6 +20,7 @@ const MAX_TEXT_LENGTH = 4 * 1024 * 1024;   // same limit as Windows (4 MB)
 const MAX_IMAGE_BYTES = 32 * 1024 * 1024;
 const SAVE_DELAY_MS = 400;
 
+const decoder = new TextDecoder();
 const encoder = new TextEncoder();
 
 function isText(mime) {
@@ -43,6 +44,8 @@ export class ClipboardHistory {
         this._dataFile = GLib.build_filenamev([this._dir, 'history.json']);
         GLib.mkdir_with_parents(this._imageDir, 0o700);
         GLib.chmod(this._dir, 0o700);
+
+        this._load();
 
         this._settingsIds = [
             settings.connect('changed::history-size', () => {
@@ -239,6 +242,29 @@ export class ClipboardHistory {
         this.items = this.items.filter(i => i.pinned);
         removed.forEach(i => this._deleteFiles(i));
         this._changed();
+    }
+
+    _load() {
+        let data = null;
+        try {
+            const [ok, contents] = GLib.file_get_contents(this._dataFile);
+            if (ok)
+                data = JSON.parse(decoder.decode(contents));
+        } catch {}
+
+        if (data && Array.isArray(data.items)) {
+            const keepAll = this._settings.get_boolean('keep-history');
+            this.items = data.items.filter(i => {
+                if (!i || !i.id || !i.hash || (i.kind !== 'text' && i.kind !== 'image'))
+                    return false;
+                if (!keepAll && !i.pinned)
+                    return false;
+                if (i.kind === 'text')
+                    return typeof i.text === 'string';
+                return typeof i.file === 'string' && GLib.file_test(i.file, GLib.FileTest.EXISTS);
+            });
+        }
+        this._trim();
     }
 
     _scheduleSave() {
