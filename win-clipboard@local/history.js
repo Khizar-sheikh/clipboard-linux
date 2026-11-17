@@ -8,10 +8,16 @@ import St from 'gi://St';
 
 const CLIP = St.ClipboardType.CLIPBOARD;
 
+const IMAGE_MIMES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/bmp', 'image/tiff'];
+const IMAGE_EXT = {
+    'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp',
+    'image/gif': 'gif', 'image/bmp': 'bmp', 'image/tiff': 'tiff',
+};
 // Password managers (KeePassXC, etc.) mark secrets with this type; never record them.
 const SECRET_MIMES = ['x-kde-passwordManagerHint'];
 
 const MAX_TEXT_LENGTH = 4 * 1024 * 1024;   // same limit as Windows (4 MB)
+const MAX_IMAGE_BYTES = 32 * 1024 * 1024;
 function isText(mime) {
     return mime === 'UTF8_STRING' || mime === 'STRING' || mime === 'TEXT' ||
         mime === 'text/plain' || mime.startsWith('text/plain;');
@@ -26,6 +32,11 @@ export class ClipboardHistory {
         this._readId = 0;
 
         this.items = [];          // {id, kind:'text'|'image', text?, file?, mime?, hash, pinned, time}
+
+        this._dir = GLib.build_filenamev([GLib.get_user_data_dir(), 'win-clipboard']);
+        this._imageDir = GLib.build_filenamev([this._dir, 'images']);
+        GLib.mkdir_with_parents(this._imageDir, 0o700);
+        GLib.chmod(this._dir, 0o700);
 
         this._settingsIds = [
             settings.connect('changed::history-size', () => {
@@ -101,6 +112,14 @@ export class ClipboardHistory {
             });
             return;
         }
+
+        const imageMime = IMAGE_MIMES.find(m => mimes.includes(m));
+        if (imageMime) {
+            this._clipboard.get_content(CLIP, imageMime, (_cb, bytes) => {
+                if (!this._destroyed && bytes && bytes.get_size() > 0)
+                    this._addImage(bytes, imageMime);
+            });
+        }
     }
 
     _addText(text) {
@@ -108,6 +127,29 @@ export class ClipboardHistory {
             return;
         const hash = GLib.compute_checksum_for_string(GLib.ChecksumType.SHA256, text, -1);
         this._add({kind: 'text', text, hash});
+    }
+
+    _addImage(bytes, mime) {
+        if (bytes.get_size() > MAX_IMAGE_BYTES)
+            return;
+        const hash = GLib.compute_checksum_for_bytes(GLib.ChecksumType.SHA256, bytes);
+        if (this._moveToTop('image', hash))
+            return;
+
+        const path = GLib.build_filenamev([this._imageDir, `${hash}.${IMAGE_EXT[mime] ?? 'img'}`]);
+        const file = Gio.File.new_for_path(path);
+        file.replace_contents_bytes_async(bytes, null, false,
+            Gio.FileCreateFlags.PRIVATE | Gio.FileCreateFlags.REPLACE_DESTINATION, null,
+            (f, res) => {
+                try {
+                    f.replace_contents_finish(res);
+                } catch (e) {
+                    logError(e, 'win-clipboard: could not save image');
+                    return;
+                }
+                if (!this._destroyed)
+                    this._add({kind: 'image', file: path, mime, hash});
+            });
     }
 
     _moveToTop(kind, hash) {
