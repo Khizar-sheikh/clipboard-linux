@@ -244,6 +244,22 @@ export class ClipboardHistory {
         this._changed();
     }
 
+    /** Puts a history entry back on the clipboard. Returns true on success. */
+    copyToClipboard(item) {
+        if (item.kind === 'text') {
+            this._clipboard.set_text(CLIP, item.text);
+            return true;
+        }
+        try {
+            const [, contents] = GLib.file_get_contents(item.file);
+            this._clipboard.set_content(CLIP, item.mime, new GLib.Bytes(contents));
+            return true;
+        } catch (e) {
+            logError(e, 'win-clipboard: could not read image');
+            return false;
+        }
+    }
+
     _load() {
         let data = null;
         try {
