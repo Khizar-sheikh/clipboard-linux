@@ -265,6 +265,22 @@ export class ClipboardHistory {
             });
         }
         this._trim();
+        this._removeOrphanImages();
+    }
+
+    _removeOrphanImages() {
+        const used = new Set(this.items.filter(i => i.kind === 'image').map(i => i.file));
+        try {
+            const dir = Gio.File.new_for_path(this._imageDir);
+            const en = dir.enumerate_children('standard::name', Gio.FileQueryInfoFlags.NONE, null);
+            let info;
+            while ((info = en.next_file(null)) !== null) {
+                const child = dir.get_child(info.get_name());
+                if (!used.has(child.get_path()))
+                    child.delete(null);
+            }
+            en.close(null);
+        } catch {}
     }
 
     _scheduleSave() {
