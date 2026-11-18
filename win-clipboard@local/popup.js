@@ -51,6 +51,7 @@ export const ClipboardPopup = GObject.registerClass({
             return false;
         }
 
+        this._position(anchor);
         return true;
     }
 
@@ -85,6 +86,36 @@ export const ClipboardPopup = GObject.registerClass({
             this._closed = true;
             this.emit('closed');
         }
+    }
+
+    _position(anchor) {
+        const [, natW] = this._panel.get_preferred_width(-1);
+        const [, natH] = this._panel.get_preferred_height(natW);
+        const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const gap = 6 * scale;
+        const margin = 8 * scale;
+
+        const monitors = Main.layoutManager.monitors;
+        let mon = monitors.findIndex(m =>
+            anchor.x >= m.x && anchor.x < m.x + m.width &&
+            anchor.y >= m.y && anchor.y < m.y + m.height);
+        if (mon < 0)
+            mon = Main.layoutManager.primaryIndex;
+        const wa = Main.layoutManager.getWorkAreaForMonitor(mon);
+
+        let x = anchor.caret ? anchor.x : anchor.x - 24 * scale;
+        let y = anchor.y + anchor.h + gap;
+        anchor.above = false;
+        if (y + natH > wa.y + wa.height - margin) {
+            const above = anchor.y - natH - gap;
+            if (above >= wa.y + margin) {
+                y = above;
+                anchor.above = true;
+            }
+        }
+        x = Math.max(wa.x + margin, Math.min(x, wa.x + wa.width - natW - margin));
+        y = Math.max(wa.y + margin, Math.min(y, wa.y + wa.height - natH - margin));
+        this._panel.set_position(Math.round(x), Math.round(y));
     }
 
     vfunc_button_press_event(event) {

@@ -39,7 +39,7 @@ export default class WinClipboardExtension extends Extension {
     }
 
     open() {
-        const anchor = null;
+        const anchor = this._getAnchor();
         const popup = new ClipboardPopup(this._history, {
         });
         popup.connect('closed', () => {
@@ -49,6 +49,16 @@ export default class WinClipboardExtension extends Extension {
         this._popup = popup;
         if (!popup.open(anchor))
             this._popup = null;
+    }
+
+    /** Position next to the text cursor when the app reports it, else the mouse pointer. */
+    _getAnchor() {
+        const im = Main.inputMethod;
+        const r = im?._currentFocus ? im._cursorRect : null;
+        if (r && Number.isFinite(r.x) && Number.isFinite(r.y) && (r.x > 0 || r.y > 0))
+            return {x: r.x, y: r.y, w: r.width, h: Math.max(r.height, 1), caret: true};
+        const [x, y] = global.get_pointer();
+        return {x, y, w: 0, h: 0, caret: false};
     }
 
 }
