@@ -1,0 +1,71 @@
+/* Windows 11 style clipboard panel */
+
+.wcb-backdrop {
+  background-color: transparent;
+}
+
+.wcb-panel {
+  width: 370px;
+  height: 470px;
+  padding: 10px 6px 8px 10px;
+  border-radius: 10px;
+  font-size: 10.5pt;
+}
+
+.wcb-dark.wcb-panel {
+  background-color: rgba(36, 36, 38, 0.98);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+}
+
+/* ---- search ---- */
+.wcb-search {
+  margin: 0 4px 6px 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  min-height: 20px;
+  border-width: 0 0 2px 0;
+  border-style: solid;
+  caret-color: currentColor;
+}
+.wcb-dark .wcb-search {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #fff;
+  selection-background-color: #4cc2ff;
+  selected-color: #000;
+}
+.wcb-dark .wcb-search:focus { border-color: #4cc2ff; }
+.wcb-search StLabel.hint-text { color: rgba(128, 128, 128, 0.95); }
+.wcb-search-icon { icon-size: 14px; padding-right: 6px; }
+
+/* ---- header ---- */
+.wcb-header {
+  padding: 4px 6px 6px 2px;
+}
+.wcb-title {
+  font-weight: 600;
+  font-size: 10.5pt;
+}
+
+/* ---- content ---- */
+.wcb-content {
+  spacing: 6px;
+  padding: 2px 8px 4px 0;
+}
+
+/* clipboard cards */
+.wcb-card {
+  border-radius: 7px;
+  padding: 10px 6px 8px 12px;
+  border: 2px solid transparent;
+  text-align: left;
+}
+.wcb-dark .wcb-card { background-color: rgba(255, 255, 255, 0.055); }
+.wcb-dark .wcb-card:selected { border-color: #4cc2ff; }
+
+.wcb-card-body { spacing: 6px; }
+.wcb-card-text { font-size: 10.5pt; }
+.wcb-dim { font-style: italic; color: rgba(128, 128, 128, 1); }
+
