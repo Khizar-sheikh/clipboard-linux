@@ -34,6 +34,30 @@ export const ClipboardPopup = GObject.registerClass({
         });
         this.add_child(this._panel);
 
+        // Search box (typing anywhere goes here)
+        this._search = new St.Entry({
+            style_class: 'wcb-search',
+            hint_text: 'Search',
+            can_focus: true,
+            x_expand: true,
+        });
+        this._search.set_primary_icon(new St.Icon({
+            icon_name: 'system-search-symbolic',
+            style_class: 'wcb-search-icon',
+        }));
+        this._panel.add_child(this._search);
+
+        // Header: title + "Clear all"
+        this._header = new St.BoxLayout({style_class: 'wcb-header'});
+        this._title = new St.Label({
+            style_class: 'wcb-title',
+            text: 'Clipboard',
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        this._header.add_child(this._title);
+        this._panel.add_child(this._header);
+
         this.connect('destroy', () => this._onDestroy());
     }
 
@@ -52,6 +76,7 @@ export const ClipboardPopup = GObject.registerClass({
         }
 
         this._position(anchor);
+        this._search.grab_key_focus();
         return true;
     }
 
@@ -128,5 +153,9 @@ export const ClipboardPopup = GObject.registerClass({
     }
 
     // ---- tabs & content --------------------------------------------------------
+
+    _query() {
+        return this._search.get_text().trim().toLowerCase();
+    }
 
 });
