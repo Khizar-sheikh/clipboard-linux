@@ -4,10 +4,37 @@
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+const PREVIEW_MAX_CHARS = 260;
+const PREVIEW_MAX_LINES = 5;
+
+function textPreview(text) {
+    let s = text.replace(/\r\n?/g, '\n').replace(/\t/g, '    ');
+    let cut = false;
+    if (s.length > PREVIEW_MAX_CHARS) {
+        s = s.slice(0, PREVIEW_MAX_CHARS);
+        cut = true;
+    }
+    let lines = s.split('\n');
+    // Drop leading/trailing blank lines so the card shows real content.
+    while (lines.length > 1 && lines[0].trim() === '')
+        lines.shift();
+    while (lines.length > 1 && lines[lines.length - 1].trim() === '')
+        lines.pop();
+    if (lines.length > PREVIEW_MAX_LINES) {
+        lines = lines.slice(0, PREVIEW_MAX_LINES);
+        cut = true;
+    }
+    s = lines.join('\n').replace(/\s+$/, '');
+    if (s.trim() === '')
+        return null;
+    return cut ? `${s}…` : s;
+}
+
 export const ClipboardPopup = GObject.registerClass({
     Signals: {'closed': {}},
 }, class ClipboardPopup extends St.Widget {
@@ -58,6 +85,24 @@ export const ClipboardPopup = GObject.registerClass({
         this._header.add_child(this._title);
         this._panel.add_child(this._header);
 
+        // Scrollable content
+        this._content = new St.BoxLayout({vertical: true, style_class: 'wcb-content', x_expand: true});
+        this._scroll = new St.ScrollView({
+            style_class: 'wcb-scroll',
+            hscrollbar_policy: St.PolicyType.NEVER,
+            vscrollbar_policy: St.PolicyType.AUTOMATIC,
+            overlay_scrollbars: true,
+            x_expand: true,
+            y_expand: true,
+            child: this._content,
+        });
+        this._panel.add_child(this._scroll);
+
+        this._historyCb = this._history.connectChanged(() => {
+            if (this._tab === 'clipboard')
+                this._refreshLater();
+        });
+
         this.connect('destroy', () => this._onDestroy());
     }
 
@@ -65,6 +110,7 @@ export const ClipboardPopup = GObject.registerClass({
 
     open(anchor) {
         Main.layoutManager.uiGroup.add_child(this);
+        this._refresh(false);
 
         this._grab = Main.pushModal(this, {actionMode: Shell.ActionMode.POPUP});
         if ((this._grab.get_seat_state() & Clutter.GrabState.KEYBOARD) === 0) {
@@ -156,6 +202,84 @@ export const ClipboardPopup = GObject.registerClass({
 
     _query() {
         return this._search.get_text().trim().toLowerCase();
+    }
+
+    _refreshLater() {
+        if (this._refreshId)
+            return;
+        this._refreshId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._refreshId = 0;
+            if (!this._closed)
+                this._refresh(true);
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _refresh(keepSelection) {
+        const prevSel = this._sel;
+        this._content.destroy_all_children();
+        this._entries = [];
+        this._rows = [];
+        this._sel = -1;
+        this._rowCount = 0;
+
+        switch (this._tab) {
+        case 'clipboard':
+            this._buildClipboard();
+            break;
+        }
+    }
+
+    _addEntry(actor, actions) {
+        const idx = this._entries.length;
+        const row = this._rowCount;
+        (this._rows[row] ??= []).push(idx);
+        const col = this._rows[row].length - 1;
+        this._entries.push({actor, row, col, ...actions});
+    }
+
+    _buildClipboard() {
+        const q = this._query();
+        let items = this._history.items;
+
+        for (const item of items) {
+            const card = this._makeCard(item);
+            this._content.add_child(card);
+            this._addEntry(card, {
+                activate: () => this._pasteItem(item),
+                remove: () => this._history.remove(item.id),
+                pin: () => this._history.togglePin(item.id),
+            });
+            this._rowCount++;
+        }
+    }
+
+    _makeCard(item) {
+        const card = new St.Button({
+            style_class: 'wcb-card',
+            can_focus: false,
+            x_expand: true,
+            x_align: Clutter.ActorAlign.FILL,
+        });
+        const box = new St.BoxLayout({x_expand: true});
+        card.set_child(box);
+
+        const body = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'wcb-card-body'});
+        if (item.kind === 'text') {
+            const preview = textPreview(item.text);
+            const label = new St.Label({
+                style_class: preview === null ? 'wcb-card-text wcb-dim' : 'wcb-card-text',
+                text: preview ?? '(blank space)',
+                x_expand: true,
+            });
+            label.clutter_text.line_wrap = true;
+            label.clutter_text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
+            label.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+            body.add_child(label);
+        }
+        box.add_child(body);
+
+        return card;
     }
 
 });
