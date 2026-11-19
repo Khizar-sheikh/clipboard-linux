@@ -69,3 +69,10 @@
 .wcb-card-text { font-size: 10.5pt; }
 .wcb-dim { font-style: italic; color: rgba(128, 128, 128, 1); }
 
+.wcb-card-image {
+  height: 110px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+}
+

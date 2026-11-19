@@ -276,6 +276,12 @@ export const ClipboardPopup = GObject.registerClass({
             label.clutter_text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
             label.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
             body.add_child(label);
+        } else {
+            body.add_child(new St.Widget({
+                style_class: 'wcb-card-image',
+                x_expand: true,
+                style: `background-image: url("${item.file}");`,
+            }));
         }
         box.add_child(body);
 
