@@ -35,6 +35,20 @@ function textPreview(text) {
     return cut ? `${s}…` : s;
 }
 
+function timeAgo(ms) {
+    const sec = Math.max(0, Math.round((Date.now() - ms) / 1000));
+    if (sec < 60)
+        return 'Just now';
+    const min = Math.round(sec / 60);
+    if (min < 60)
+        return `${min} min ago`;
+    const h = Math.round(min / 60);
+    if (h < 24)
+        return `${h} h ago`;
+    const d = Math.round(h / 24);
+    return d === 1 ? 'Yesterday' : `${d} days ago`;
+}
+
 export const ClipboardPopup = GObject.registerClass({
     Signals: {'closed': {}},
 }, class ClipboardPopup extends St.Widget {
@@ -308,6 +322,11 @@ export const ClipboardPopup = GObject.registerClass({
                 style: `background-image: url("${item.file}");`,
             }));
         }
+        const meta = new St.Label({
+            style_class: 'wcb-card-meta',
+            text: (item.kind === 'image' ? 'Image · ' : '') + timeAgo(item.time),
+        });
+        body.add_child(meta);
         box.add_child(body);
 
         const actions = new St.BoxLayout({

@@ -74,6 +74,8 @@
 .wcb-card-body { spacing: 6px; }
 .wcb-card-text { font-size: 10.5pt; }
 .wcb-dim { font-style: italic; color: rgba(128, 128, 128, 1); }
+.wcb-card-meta { font-size: 8pt; }
+.wcb-dark .wcb-card-meta { color: rgba(255, 255, 255, 0.50); }
 
 .wcb-card-image {
   height: 110px;
