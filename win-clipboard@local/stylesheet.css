@@ -48,6 +48,12 @@
   font-weight: 600;
   font-size: 10.5pt;
 }
+.wcb-clear-btn {
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 9.5pt;
+}
+.wcb-dark .wcb-clear-btn { background-color: rgba(255, 255, 255, 0.07); color: #fff; }
 
 /* ---- content ---- */
 .wcb-content {

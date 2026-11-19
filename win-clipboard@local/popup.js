@@ -82,7 +82,15 @@ export const ClipboardPopup = GObject.registerClass({
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
+        this._clearBtn = new St.Button({
+            style_class: 'wcb-clear-btn',
+            label: 'Clear all',
+            can_focus: false,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        this._clearBtn.connect('clicked', () => this._history.clearUnpinned());
         this._header.add_child(this._title);
+        this._header.add_child(this._clearBtn);
         this._panel.add_child(this._header);
 
         // Scrollable content
@@ -241,6 +249,9 @@ export const ClipboardPopup = GObject.registerClass({
     _buildClipboard() {
         const q = this._query();
         let items = this._history.items;
+
+        this._clearBtn.reactive = this._history.items.some(i => !i.pinned);
+        this._clearBtn.opacity = this._clearBtn.reactive ? 255 : 110;
 
         for (const item of items) {
             const card = this._makeCard(item);
