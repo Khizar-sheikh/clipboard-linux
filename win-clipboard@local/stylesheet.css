@@ -76,3 +76,11 @@
   background-position: 0 0;
 }
 
+.wcb-card-actions { spacing: 2px; padding-left: 6px; }
+.wcb-icon-btn {
+  padding: 5px;
+  border-radius: 5px;
+}
+.wcb-icon { icon-size: 14px; }
+.wcb-dark .wcb-icon-btn { color: rgba(255, 255, 255, 0.55); }
+.wcb-dark .wcb-pinned { color: #4cc2ff; }

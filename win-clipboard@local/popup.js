@@ -254,6 +254,20 @@ export const ClipboardPopup = GObject.registerClass({
         }
     }
 
+    _iconButton(iconName, label, callback, extraClass = '') {
+        const btn = new St.Button({
+            style_class: `wcb-icon-btn ${extraClass}`,
+            can_focus: false,
+            accessible_name: label,
+            child: new St.Icon({icon_name: iconName, style_class: 'wcb-icon'}),
+        });
+        btn.connect('clicked', () => {
+            callback();
+            return Clutter.EVENT_STOP;
+        });
+        return btn;
+    }
+
     _makeCard(item) {
         const card = new St.Button({
             style_class: 'wcb-card',
@@ -284,6 +298,19 @@ export const ClipboardPopup = GObject.registerClass({
             }));
         }
         box.add_child(body);
+
+        const actions = new St.BoxLayout({
+            vertical: true,
+            style_class: 'wcb-card-actions',
+            y_align: Clutter.ActorAlign.START,
+        });
+        const pin = this._iconButton('view-pin-symbolic', item.pinned ? 'Unpin' : 'Pin',
+            () => this._history.togglePin(item.id), item.pinned ? 'wcb-pinned' : 'wcb-pin');
+        const del = this._iconButton('edit-delete-symbolic', 'Delete',
+            () => this._history.remove(item.id), 'wcb-delete');
+        actions.add_child(pin);
+        actions.add_child(del);
+        box.add_child(actions);
 
         return card;
     }
