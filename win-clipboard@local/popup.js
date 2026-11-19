@@ -260,12 +260,42 @@ export const ClipboardPopup = GObject.registerClass({
         this._entries.push({actor, row, col, ...actions});
     }
 
+    _emptyState(title, subtitle) {
+        const box = new St.BoxLayout({
+            vertical: true,
+            style_class: 'wcb-empty',
+            x_expand: true,
+            y_expand: true,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        box.add_child(new St.Icon({icon_name: 'edit-paste-symbolic', style_class: 'wcb-empty-icon'}));
+        box.add_child(new St.Label({text: title, style_class: 'wcb-empty-title', x_align: Clutter.ActorAlign.CENTER}));
+        if (subtitle) {
+            const sub = new St.Label({text: subtitle, style_class: 'wcb-empty-subtitle', x_align: Clutter.ActorAlign.CENTER});
+            sub.clutter_text.line_wrap = true;
+            sub.clutter_text.line_alignment = Pango.Alignment.CENTER;
+            box.add_child(sub);
+        }
+        this._content.add_child(box);
+    }
+
+    // ---- clipboard tab ----------------------------------------------------------
+
     _buildClipboard() {
         const q = this._query();
         let items = this._history.items;
 
         this._clearBtn.reactive = this._history.items.some(i => !i.pinned);
         this._clearBtn.opacity = this._clearBtn.reactive ? 255 : 110;
+
+        if (items.length === 0) {
+            if (q)
+                this._emptyState('No matches', 'Nothing in your clipboard history matches your search.');
+            else
+                this._emptyState('You haven\'t copied anything yet', 'Copy text or images and they\'ll show up here. Pin the things you use often.');
+            return;
+        }
 
         for (const item of items) {
             const card = this._makeCard(item);

@@ -92,3 +92,9 @@
 .wcb-icon { icon-size: 14px; }
 .wcb-dark .wcb-icon-btn { color: rgba(255, 255, 255, 0.55); }
 .wcb-dark .wcb-pinned { color: #4cc2ff; }
+
+/* empty state */
+.wcb-empty { spacing: 8px; padding: 60px 20px 0 20px; }
+.wcb-empty-icon { icon-size: 40px; color: rgba(128, 128, 128, 0.8); }
+.wcb-empty-title { font-weight: 600; font-size: 11pt; text-align: center; }
+.wcb-empty-subtitle { font-size: 9.5pt; color: rgba(128, 128, 128, 1); text-align: center; }
