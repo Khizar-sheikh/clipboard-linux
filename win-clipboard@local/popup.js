@@ -9,6 +9,8 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/animationUtils.js';
+
 const PREVIEW_MAX_CHARS = 260;
 const PREVIEW_MAX_LINES = 5;
 
@@ -86,6 +88,7 @@ export const ClipboardPopup = GObject.registerClass({
             icon_name: 'system-search-symbolic',
             style_class: 'wcb-search-icon',
         }));
+        this._search.clutter_text.connect('key-press-event', (_a, event) => this._onKeyPress(event));
         this._panel.add_child(this._search);
 
         // Header: title + "Clear all"
@@ -125,6 +128,7 @@ export const ClipboardPopup = GObject.registerClass({
                 this._refreshLater();
         });
 
+        this.connect('key-press-event', (_a, event) => this._onKeyPress(event));
         this.connect('destroy', () => this._onDestroy());
     }
 
@@ -250,6 +254,13 @@ export const ClipboardPopup = GObject.registerClass({
             this._buildClipboard();
             break;
         }
+
+        if (this._entries.length === 0) {
+            this._sel = -1;
+            return;
+        }
+        this._scroll.vadjustment.value = 0;
+        this._select(0, false);
     }
 
     _addEntry(actor, actions) {
@@ -258,6 +269,10 @@ export const ClipboardPopup = GObject.registerClass({
         (this._rows[row] ??= []).push(idx);
         const col = this._rows[row].length - 1;
         this._entries.push({actor, row, col, ...actions});
+        actor.connect('notify::hover', () => {
+            if (actor.hover)
+                this._select(idx, false);
+        });
     }
 
     _emptyState(title, subtitle) {
@@ -375,4 +390,61 @@ export const ClipboardPopup = GObject.registerClass({
         return card;
     }
 
+    _select(idx, scroll) {
+        const old = this._entries[this._sel];
+        if (old)
+            old.actor.remove_style_pseudo_class('selected');
+        this._sel = idx;
+        const cur = this._entries[idx];
+        if (!cur)
+            return;
+        cur.actor.add_style_pseudo_class('selected');
+        if (scroll)
+            ensureActorVisibleInScrollView(this._scroll, cur.actor);
+    }
+
+    _moveRows(delta) {
+        const cur = this._entries[this._sel];
+        if (!cur)
+            return;
+        const lastRow = this._rows.length - 1;
+        const r = Math.max(0, Math.min(lastRow, cur.row + delta));
+        const row = this._rows[r];
+        this._select(row[Math.min(cur.col, row.length - 1)], true);
+    }
+
+    _onKeyPress(event) {
+        const sym = event.get_key_symbol();
+        const state = event.get_state();
+        const ctrl = (state & Clutter.ModifierType.CONTROL_MASK) !== 0;
+        const shift = (state & Clutter.ModifierType.SHIFT_MASK) !== 0;
+        const sup = (state & (Clutter.ModifierType.SUPER_MASK | Clutter.ModifierType.MOD4_MASK)) !== 0;
+        const cur = this._entries[this._sel];
+        const grid = this._tab !== 'clipboard';
+
+        switch (sym) {
+        case Clutter.KEY_Up:
+        case Clutter.KEY_KP_Up:
+            this._moveRows(-1);
+            return Clutter.EVENT_STOP;
+        case Clutter.KEY_Down:
+        case Clutter.KEY_KP_Down:
+            this._moveRows(1);
+            return Clutter.EVENT_STOP;
+        case Clutter.KEY_Page_Up:
+            this._moveRows(-4);
+            return Clutter.EVENT_STOP;
+        case Clutter.KEY_Page_Down:
+            this._moveRows(4);
+            return Clutter.EVENT_STOP;
+        case Clutter.KEY_Home:
+        case Clutter.KEY_End:
+            if (this._search.get_text() === '' && this._entries.length) {
+                this._select(sym === Clutter.KEY_Home ? 0 : this._entries.length - 1, true);
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        }
+        return Clutter.EVENT_PROPAGATE;
+    }
 });
