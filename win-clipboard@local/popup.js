@@ -62,6 +62,7 @@ export const ClipboardPopup = GObject.registerClass({
         }));
 
         this._history = history;
+        this._onPasteItem = params.onPasteItem;
         this._tab = 'clipboard';
         this._entries = [];
         this._rows = [];
@@ -387,8 +388,16 @@ export const ClipboardPopup = GObject.registerClass({
         actions.add_child(del);
         box.add_child(actions);
 
+        card.connect('clicked', () => this._pasteItem(item));
         return card;
     }
+
+    _pasteItem(item) {
+        this.close();
+        this._onPasteItem(item);
+    }
+
+    // ---- emoji / kaomoji / symbols tabs -------------------------------------
 
     _select(idx, scroll) {
         const old = this._entries[this._sel];
@@ -444,6 +453,23 @@ export const ClipboardPopup = GObject.registerClass({
                 return Clutter.EVENT_STOP;
             }
             return Clutter.EVENT_PROPAGATE;
+        case Clutter.KEY_Return:
+        case Clutter.KEY_KP_Enter:
+        case Clutter.KEY_ISO_Enter:
+            cur?.activate();
+            return Clutter.EVENT_STOP;
+        case Clutter.KEY_Delete:
+        case Clutter.KEY_KP_Delete:
+            if (cur?.remove && (shift || this._search.get_text() === '')) {
+                cur.remove();
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        }
+
+        if (ctrl && (sym === Clutter.KEY_p || sym === Clutter.KEY_P) && cur?.pin) {
+            cur.pin();
+            return Clutter.EVENT_STOP;
         }
         return Clutter.EVENT_PROPAGATE;
     }

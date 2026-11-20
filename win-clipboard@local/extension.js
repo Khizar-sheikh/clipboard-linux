@@ -41,6 +41,7 @@ export default class WinClipboardExtension extends Extension {
     open() {
         const anchor = this._getAnchor();
         const popup = new ClipboardPopup(this._history, {
+            onPasteItem: item => this._pasteItem(item),
         });
         popup.connect('closed', () => {
             if (this._popup === popup)
@@ -59,6 +60,11 @@ export default class WinClipboardExtension extends Extension {
             return {x: r.x, y: r.y, w: r.width, h: Math.max(r.height, 1), caret: true};
         const [x, y] = global.get_pointer();
         return {x, y, w: 0, h: 0, caret: false};
+    }
+
+    _pasteItem(item) {
+        if (!this._history.copyToClipboard(item))
+            return;
     }
 
 }
