@@ -89,6 +89,7 @@ export const ClipboardPopup = GObject.registerClass({
             icon_name: 'system-search-symbolic',
             style_class: 'wcb-search-icon',
         }));
+        this._search.clutter_text.connect('text-changed', () => this._refresh(false));
         this._search.clutter_text.connect('key-press-event', (_a, event) => this._onKeyPress(event));
         this._panel.add_child(this._search);
 
@@ -301,6 +302,8 @@ export const ClipboardPopup = GObject.registerClass({
     _buildClipboard() {
         const q = this._query();
         let items = this._history.items;
+        if (q)
+            items = items.filter(i => i.kind === 'text' && i.text.toLowerCase().includes(q));
 
         this._clearBtn.reactive = this._history.items.some(i => !i.pinned);
         this._clearBtn.opacity = this._clearBtn.reactive ? 255 : 110;
