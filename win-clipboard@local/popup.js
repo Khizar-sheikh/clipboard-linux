@@ -261,8 +261,12 @@ export const ClipboardPopup = GObject.registerClass({
             this._sel = -1;
             return;
         }
-        this._scroll.vadjustment.value = 0;
-        this._select(0, false);
+        if (keepSelection && prevSel >= 0) {
+            this._select(Math.min(prevSel, this._entries.length - 1), true);
+        } else {
+            this._scroll.vadjustment.value = 0;
+            this._select(0, false);
+        }
     }
 
     _addEntry(actor, actions) {
