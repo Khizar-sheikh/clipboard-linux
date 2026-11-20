@@ -431,7 +431,19 @@ export const ClipboardPopup = GObject.registerClass({
         const cur = this._entries[this._sel];
         const grid = this._tab !== 'clipboard';
 
+        // Win+V again closes the panel (toggle)
+        if (sup && (sym === Clutter.KEY_v || sym === Clutter.KEY_V)) {
+            this.close();
+            return Clutter.EVENT_STOP;
+        }
+
         switch (sym) {
+        case Clutter.KEY_Escape:
+            if (this._search.get_text() !== '')
+                this._search.set_text('');
+            else
+                this.close();
+            return Clutter.EVENT_STOP;
         case Clutter.KEY_Up:
         case Clutter.KEY_KP_Up:
             this._moveRows(-1);
