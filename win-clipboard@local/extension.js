@@ -79,11 +79,24 @@ export default class WinClipboardExtension extends Extension {
         this._later(PASTE_DELAY_MS, () => this._sendPasteKeys());
     }
 
+    _isTerminal(win) {
+        if (!win)
+            return false;
+        const ids = [win.get_wm_class(), win.get_wm_class_instance(),
+            win.get_gtk_application_id(), win.get_sandboxed_app_id()]
+            .filter(Boolean).map(s => s.toLowerCase());
+        const terminals = this._settings.get_strv('terminal-wm-classes').map(s => s.toLowerCase());
+        return ids.some(id => terminals.includes(id));
+    }
+
     _sendPasteKeys() {
         const vk = this._virtualKeyboard;
         if (!vk)
             return;
+        // Terminals use Ctrl+Shift+V for paste.
         const keys = [Clutter.KEY_Control_L];
+        if (this._isTerminal(global.display.focus_window))
+            keys.push(Clutter.KEY_Shift_L);
         keys.push(Clutter.KEY_v);
 
         let t = GLib.get_monotonic_time();

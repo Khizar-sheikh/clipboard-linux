@@ -15,5 +15,9 @@
       <summary>Keep history after logout/restart</summary>
       <description>When off, only pinned items survive a restart (exactly like Windows).</description>
     </key>
+    <key name="terminal-wm-classes" type="as">
+      <default>['gnome-terminal-server', 'org.gnome.terminal', 'kgx', 'org.gnome.console', 'org.gnome.ptyxis', 'ptyxis', 'tilix', 'com.gexperts.tilix', 'terminator', 'konsole', 'org.kde.konsole', 'xfce4-terminal', 'kitty', 'alacritty', 'org.alacritty', 'foot', 'footclient', 'wezterm', 'org.wezfurlong.wezterm', 'com.mitchellh.ghostty', 'xterm', 'urxvt', 'blackbox', 'com.raggesilver.blackbox', 'guake', 'tilda', 'terminology', 'warp', 'dev.warp.warp']</default>
+      <summary>Windows that need Ctrl+Shift+V to paste</summary>
+    </key>
   </schema>
 </schemalist>
