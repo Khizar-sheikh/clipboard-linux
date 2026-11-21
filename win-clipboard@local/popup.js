@@ -151,6 +151,16 @@ export const ClipboardPopup = GObject.registerClass({
 
         this._position(anchor);
         this._search.grab_key_focus();
+
+        // Windows-like slide/fade in
+        this._panel.opacity = 0;
+        this._panel.translation_y = anchor.above ? -10 : 10;
+        this._panel.ease({
+            opacity: 255,
+            translation_y: 0,
+            duration: 140,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
         return true;
     }
 
