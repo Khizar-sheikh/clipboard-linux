@@ -50,6 +50,7 @@ export default class WinClipboardExtension extends Extension {
     }
 
     open() {
+        this._targetWindow = global.display.focus_window;
         const anchor = this._getAnchor();
         const popup = new ClipboardPopup(this._history, {
             onPasteItem: item => this._pasteItem(item),
@@ -95,7 +96,7 @@ export default class WinClipboardExtension extends Extension {
             return;
         // Terminals use Ctrl+Shift+V for paste.
         const keys = [Clutter.KEY_Control_L];
-        if (this._isTerminal(global.display.focus_window))
+        if (this._isTerminal(this._targetWindow ?? global.display.focus_window))
             keys.push(Clutter.KEY_Shift_L);
         keys.push(Clutter.KEY_v);
 
