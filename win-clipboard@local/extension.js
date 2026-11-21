@@ -77,7 +77,8 @@ export default class WinClipboardExtension extends Extension {
     _pasteItem(item) {
         if (!this._history.copyToClipboard(item))
             return;
-        this._later(PASTE_DELAY_MS, () => this._sendPasteKeys());
+        if (this._settings.get_boolean('paste-on-select'))
+            this._later(PASTE_DELAY_MS, () => this._sendPasteKeys());
     }
 
     _isTerminal(win) {
