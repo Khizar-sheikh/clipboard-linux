@@ -1,5 +1,7 @@
 // Windows-style clipboard history (Win+V) for GNOME Shell.
 
+import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 
@@ -9,11 +11,16 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {ClipboardHistory} from './history.js';
 import {ClipboardPopup} from './popup.js';
 
+const PASTE_DELAY_MS = 110;      // let focus return to the app before pressing Ctrl+V
 export default class WinClipboardExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
         this._history = new ClipboardHistory(this._settings);
         this._popup = null;
+        this._timeouts = new Set();
+        this._virtualKeyboard = Clutter.get_default_backend()
+            .get_default_seat()
+            .create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
 
         Main.wm.addKeybinding('toggle-shortcut', this._settings,
             Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
@@ -25,8 +32,12 @@ export default class WinClipboardExtension extends Extension {
         Main.wm.removeKeybinding('toggle-shortcut');
         this._popup?.close();
         this._popup = null;
+        for (const id of this._timeouts)
+            GLib.source_remove(id);
+        this._timeouts = null;
         this._history?.destroy();
         this._history = null;
+        this._virtualKeyboard = null;
         this._settings = null;
     }
 
@@ -65,6 +76,29 @@ export default class WinClipboardExtension extends Extension {
     _pasteItem(item) {
         if (!this._history.copyToClipboard(item))
             return;
+        this._later(PASTE_DELAY_MS, () => this._sendPasteKeys());
     }
 
+    _sendPasteKeys() {
+        const vk = this._virtualKeyboard;
+        if (!vk)
+            return;
+        const keys = [Clutter.KEY_Control_L];
+        keys.push(Clutter.KEY_v);
+
+        let t = GLib.get_monotonic_time();
+        for (const k of keys)
+            vk.notify_keyval(t++, k, Clutter.KeyState.PRESSED);
+        for (const k of keys.reverse())
+            vk.notify_keyval(t++, k, Clutter.KeyState.RELEASED);
+    }
+
+    _later(ms, fn) {
+        const id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+            this._timeouts?.delete(id);
+            fn();
+            return GLib.SOURCE_REMOVE;
+        });
+        this._timeouts.add(id);
+    }
 }
