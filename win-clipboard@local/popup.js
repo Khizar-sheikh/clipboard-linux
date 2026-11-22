@@ -11,6 +11,13 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/animationUtils.js';
 
+const TABS = [
+    {id: 'emoji', label: '😀', name: 'Emoji'},
+    {id: 'kaomoji', label: ';-)', name: 'Kaomoji'},
+    {id: 'symbols', label: 'Ω', name: 'Symbols'},
+    {id: 'clipboard', icon: 'edit-paste-symbolic', name: 'Clipboard'},
+];
+
 const PREVIEW_MAX_CHARS = 260;
 const PREVIEW_MAX_LINES = 5;
 
@@ -78,6 +85,24 @@ export const ClipboardPopup = GObject.registerClass({
         });
         this.add_child(this._panel);
 
+        // Tab bar
+        this._tabBar = new St.BoxLayout({style_class: 'wcb-tabbar'});
+        this._tabButtons = {};
+        for (const tab of TABS) {
+            const btn = new St.Button({
+                style_class: 'wcb-tab',
+                can_focus: false,
+                accessible_name: tab.name,
+            });
+            btn.set_child(tab.icon
+                ? new St.Icon({icon_name: tab.icon, style_class: 'wcb-tab-icon'})
+                : new St.Label({text: tab.label, y_align: Clutter.ActorAlign.CENTER}));
+            btn.connect('clicked', () => this._setTab(tab.id));
+            this._tabButtons[tab.id] = btn;
+            this._tabBar.add_child(btn);
+        }
+        this._panel.add_child(this._tabBar);
+
         // Search box (typing anywhere goes here)
         this._search = new St.Entry({
             style_class: 'wcb-search',
@@ -97,7 +122,6 @@ export const ClipboardPopup = GObject.registerClass({
         this._header = new St.BoxLayout({style_class: 'wcb-header'});
         this._title = new St.Label({
             style_class: 'wcb-title',
-            text: 'Clipboard',
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
@@ -138,7 +162,7 @@ export const ClipboardPopup = GObject.registerClass({
 
     open(anchor) {
         Main.layoutManager.uiGroup.add_child(this);
-        this._refresh(false);
+        this._setTab('clipboard');
 
         this._grab = Main.pushModal(this, {actionMode: Shell.ActionMode.POPUP});
         if ((this._grab.get_seat_state() & Clutter.GrabState.KEYBOARD) === 0) {
@@ -237,6 +261,17 @@ export const ClipboardPopup = GObject.registerClass({
     }
 
     // ---- tabs & content --------------------------------------------------------
+
+    _setTab(id) {
+        this._tab = id;
+        for (const [tabId, btn] of Object.entries(this._tabButtons))
+            btn.checked = tabId === id;
+        this._clearBtn.visible = id === 'clipboard';
+        this._title.text = TABS.find(t => t.id === id).name;
+        this._refresh(false);
+        if (!this._closed)
+            this._search.grab_key_focus();
+    }
 
     _query() {
         return this._search.get_text().trim().toLowerCase();
@@ -439,6 +474,11 @@ export const ClipboardPopup = GObject.registerClass({
         this._select(row[Math.min(cur.col, row.length - 1)], true);
     }
 
+    _cycleTab(delta) {
+        const i = TABS.findIndex(t => t.id === this._tab);
+        this._setTab(TABS[(i + delta + TABS.length) % TABS.length].id);
+    }
+
     _onKeyPress(event) {
         const sym = event.get_key_symbol();
         const state = event.get_state();
@@ -494,6 +534,10 @@ export const ClipboardPopup = GObject.registerClass({
                 return Clutter.EVENT_STOP;
             }
             return Clutter.EVENT_PROPAGATE;
+        case Clutter.KEY_Tab:
+        case Clutter.KEY_ISO_Left_Tab:
+            this._cycleTab(sym === Clutter.KEY_ISO_Left_Tab || shift ? -1 : 1);
+            return Clutter.EVENT_STOP;
         }
 
         if (ctrl && (sym === Clutter.KEY_p || sym === Clutter.KEY_P) && cur?.pin) {

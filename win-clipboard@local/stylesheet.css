@@ -19,6 +19,25 @@
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
 }
 
+/* ---- tab bar ---- */
+.wcb-tabbar {
+  spacing: 4px;
+  padding: 0 4px 8px 0;
+}
+
+.wcb-tab {
+  min-width: 40px;
+  height: 32px;
+  border-radius: 6px;
+  font-size: 12pt;
+  padding: 0 6px;
+}
+
+.wcb-tab-icon { icon-size: 16px; }
+
+.wcb-dark .wcb-tab { color: rgba(255, 255, 255, 0.85); }
+.wcb-dark .wcb-tab:checked { background-color: rgba(255, 255, 255, 0.09); color: #fff; }
+
 /* ---- search ---- */
 .wcb-search {
   margin: 0 4px 6px 0;
