@@ -54,6 +54,7 @@ export default class WinClipboardExtension extends Extension {
         const anchor = this._getAnchor();
         const popup = new ClipboardPopup(this._history, {
             onPasteItem: item => this._pasteItem(item),
+            onInsertText: (text, kind) => this._insertText(text, kind),
         });
         popup.connect('closed', () => {
             if (this._popup === popup)
@@ -77,6 +78,12 @@ export default class WinClipboardExtension extends Extension {
     _pasteItem(item) {
         if (!this._history.copyToClipboard(item))
             return;
+        if (this._settings.get_boolean('paste-on-select'))
+            this._later(PASTE_DELAY_MS, () => this._sendPasteKeys());
+    }
+
+    _insertText(text, kind) {
+        this._history.copyToClipboard({kind: 'text', text});
         if (this._settings.get_boolean('paste-on-select'))
             this._later(PASTE_DELAY_MS, () => this._sendPasteKeys());
     }

@@ -11,6 +11,8 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/animationUtils.js';
 
+import {EMOJI} from './data.js';
+
 const TABS = [
     {id: 'emoji', label: '😀', name: 'Emoji'},
     {id: 'kaomoji', label: ';-)', name: 'Kaomoji'},
@@ -70,6 +72,7 @@ export const ClipboardPopup = GObject.registerClass({
 
         this._history = history;
         this._onPasteItem = params.onPasteItem;
+        this._onInsertText = params.onInsertText;
         this._tab = 'clipboard';
         this._entries = [];
         this._rows = [];
@@ -300,6 +303,9 @@ export const ClipboardPopup = GObject.registerClass({
         case 'clipboard':
             this._buildClipboard();
             break;
+        case 'emoji':
+            this._buildEmoji();
+            break;
         }
 
         if (this._entries.length === 0) {
@@ -450,6 +456,57 @@ export const ClipboardPopup = GObject.registerClass({
     }
 
     // ---- emoji / kaomoji / symbols tabs -------------------------------------
+
+    _buildEmoji() {
+        const q = this._query();
+        const sections = [];
+        sections.push(...EMOJI);
+        const filter = q ? e => e.char === q : null;
+        this._buildGrid(sections, 9, 'wcb-emoji', filter, ch => this._insert(ch, 'emoji'));
+    }
+
+    _buildGrid(sections, cols, styleClass, filter, onActivate) {
+        const q = this._query();
+        const matches = filter ?? (q ? s => s.toLowerCase().includes(q) : null);
+        let any = false;
+
+        for (const section of sections) {
+            let items = section.items;
+            if (matches)
+                items = items.filter(matches);
+            if (items.length === 0)
+                continue;
+            any = true;
+
+            this._content.add_child(new St.Label({text: section.title, style_class: 'wcb-section-title'}));
+            for (let i = 0; i < items.length; i += cols) {
+                const rowBox = new St.BoxLayout({style_class: 'wcb-grid-row'});
+                for (const it of items.slice(i, i + cols)) {
+                    const ch = typeof it === 'string' ? it : it.char;
+                    const btn = new St.Button({
+                        style_class: styleClass,
+                        label: ch,
+                        can_focus: false,
+                        accessible_name: typeof it === 'string' ? ch : it.name,
+                    });
+                    btn.connect('clicked', () => onActivate(ch));
+                    rowBox.add_child(btn);
+                    this._addEntry(btn, {activate: () => onActivate(ch)});
+                }
+                this._content.add_child(rowBox);
+                this._rowCount++;
+            }
+        }
+        if (!any)
+            this._emptyState('No results', 'Try a different search.');
+    }
+
+    _insert(text, kind) {
+        this.close();
+        this._onInsertText(text, kind);
+    }
+
+    // ---- selection & keyboard ---------------------------------------------------
 
     _select(idx, scroll) {
         const old = this._entries[this._sel];

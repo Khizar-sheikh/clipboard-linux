@@ -117,3 +117,25 @@
 .wcb-empty-icon { icon-size: 40px; color: rgba(128, 128, 128, 0.8); }
 .wcb-empty-title { font-weight: 600; font-size: 11pt; text-align: center; }
 .wcb-empty-subtitle { font-size: 9.5pt; color: rgba(128, 128, 128, 1); text-align: center; }
+
+/* emoji / symbol / kaomoji grids */
+.wcb-section-title {
+  font-size: 9pt;
+  font-weight: 600;
+  padding: 8px 0 2px 2px;
+}
+.wcb-dark .wcb-section-title { color: rgba(255, 255, 255, 0.70); }
+
+.wcb-grid-row { spacing: 2px; }
+
+.wcb-emoji, .wcb-symbol {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  border: 2px solid transparent;
+}
+.wcb-emoji { font-size: 17pt; }
+.wcb-symbol { font-size: 13pt; }
+
+.wcb-dark .wcb-emoji, .wcb-dark .wcb-symbol { color: #fff; }
+.wcb-dark .wcb-emoji:selected, .wcb-dark .wcb-symbol:selected { border-color: #4cc2ff; }
