@@ -531,6 +531,13 @@ export const ClipboardPopup = GObject.registerClass({
         this._select(row[Math.min(cur.col, row.length - 1)], true);
     }
 
+    _moveLinear(delta) {
+        if (this._entries.length === 0)
+            return;
+        const i = Math.max(0, Math.min(this._entries.length - 1, this._sel + delta));
+        this._select(i, true);
+    }
+
     _cycleTab(delta) {
         const i = TABS.findIndex(t => t.id === this._tab);
         this._setTab(TABS[(i + delta + TABS.length) % TABS.length].id);
@@ -572,6 +579,13 @@ export const ClipboardPopup = GObject.registerClass({
         case Clutter.KEY_Page_Down:
             this._moveRows(4);
             return Clutter.EVENT_STOP;
+        case Clutter.KEY_Left:
+        case Clutter.KEY_Right:
+            if (grid) {
+                this._moveLinear(sym === Clutter.KEY_Left ? -1 : 1);
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
         case Clutter.KEY_Home:
         case Clutter.KEY_End:
             if (this._search.get_text() === '' && this._entries.length) {
