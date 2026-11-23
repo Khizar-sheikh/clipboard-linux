@@ -467,7 +467,7 @@ export const ClipboardPopup = GObject.registerClass({
         const q = this._query();
         const sections = [];
         sections.push(...EMOJI);
-        const filter = q ? e => e.char === q : null;
+        const filter = q ? e => e.name.includes(q) || e.char === q : null;
         this._buildGrid(sections, 9, 'wcb-emoji', filter, ch => this._insert(ch, 'emoji'));
     }
 
