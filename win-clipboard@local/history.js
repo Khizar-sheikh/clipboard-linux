@@ -34,6 +34,7 @@ export class ClipboardHistory {
         this._settings = settings;
         this._clipboard = St.Clipboard.get_default();
         this._listeners = new Set();
+        this._suppressText = null;
         this._destroyed = false;
         this._readId = 0;
         this._saveId = 0;
@@ -141,6 +142,8 @@ export class ClipboardHistory {
     }
 
     _addText(text) {
+        if (this._suppressText !== null && text === this._suppressText)
+            return;
         if (text.length > MAX_TEXT_LENGTH)
             return;
         const hash = GLib.compute_checksum_for_string(GLib.ChecksumType.SHA256, text, -1);
@@ -260,6 +263,26 @@ export class ClipboardHistory {
             logError(e, 'win-clipboard: could not read image');
             return false;
         }
+    }
+
+    /**
+     * Puts text (an emoji, symbol...) on the clipboard without recording it in
+     * the history. Call restoreAfterTransient() after it has been pasted.
+     */
+    copyTransient(text) {
+        this._suppressText = text;
+        this._clipboard.set_text(CLIP, text);
+    }
+
+    restoreAfterTransient() {
+        const top = this.items[0];
+        if (top)
+            this.copyToClipboard(top);
+        // Let the owner-changed for the restore pass before recording again.
+        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 300, () => {
+            this._suppressText = null;
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     addRecentEmoji(ch) {

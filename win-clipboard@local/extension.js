@@ -12,6 +12,8 @@ import {ClipboardHistory} from './history.js';
 import {ClipboardPopup} from './popup.js';
 
 const PASTE_DELAY_MS = 110;      // let focus return to the app before pressing Ctrl+V
+const RESTORE_DELAY_MS = 900;    // after pasting an emoji, put the previous clipboard back
+
 export default class WinClipboardExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
@@ -85,9 +87,17 @@ export default class WinClipboardExtension extends Extension {
     _insertText(text, kind) {
         if (kind === 'emoji')
             this._history.addRecentEmoji(text);
-        this._history.copyToClipboard({kind: 'text', text});
-        if (this._settings.get_boolean('paste-on-select'))
-            this._later(PASTE_DELAY_MS, () => this._sendPasteKeys());
+        if (!this._settings.get_boolean('paste-on-select')) {
+            // Just leave it on the clipboard (and in history) for a manual paste.
+            this._history.copyToClipboard({kind: 'text', text});
+            return;
+        }
+        // Like Windows, inserting an emoji/symbol does not touch clipboard history.
+        this._history.copyTransient(text);
+        this._later(PASTE_DELAY_MS, () => {
+            this._sendPasteKeys();
+            this._later(RESTORE_DELAY_MS, () => this._history?.restoreAfterTransient());
+        });
     }
 
     _isTerminal(win) {
