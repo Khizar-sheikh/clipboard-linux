@@ -137,5 +137,14 @@
 .wcb-emoji { font-size: 17pt; }
 .wcb-symbol { font-size: 13pt; }
 
-.wcb-dark .wcb-emoji, .wcb-dark .wcb-symbol { color: #fff; }
-.wcb-dark .wcb-emoji:selected, .wcb-dark .wcb-symbol:selected { border-color: #4cc2ff; }
+.wcb-kaomoji {
+  width: 112px;
+  height: 36px;
+  border-radius: 6px;
+  font-size: 10pt;
+  border: 2px solid transparent;
+}
+
+.wcb-dark .wcb-emoji, .wcb-dark .wcb-symbol, .wcb-dark .wcb-kaomoji { color: #fff; }
+.wcb-dark .wcb-kaomoji { background-color: rgba(255, 255, 255, 0.04); }
+.wcb-dark .wcb-emoji:selected, .wcb-dark .wcb-symbol:selected, .wcb-dark .wcb-kaomoji:selected { border-color: #4cc2ff; }

@@ -11,7 +11,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/animationUtils.js';
 
-import {EMOJI} from './data.js';
+import {EMOJI, KAOMOJI} from './data.js';
 
 const TABS = [
     {id: 'emoji', label: '😀', name: 'Emoji'},
@@ -305,6 +305,9 @@ export const ClipboardPopup = GObject.registerClass({
             break;
         case 'emoji':
             this._buildEmoji();
+            break;
+        case 'kaomoji':
+            this._buildGrid(KAOMOJI, 3, 'wcb-kaomoji', null, ch => this._insert(ch, 'kaomoji'));
             break;
         }
 
