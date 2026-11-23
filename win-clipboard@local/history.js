@@ -18,6 +18,7 @@ const SECRET_MIMES = ['x-kde-passwordManagerHint'];
 
 const MAX_TEXT_LENGTH = 4 * 1024 * 1024;   // same limit as Windows (4 MB)
 const MAX_IMAGE_BYTES = 32 * 1024 * 1024;
+const MAX_RECENT_EMOJI = 18;
 const SAVE_DELAY_MS = 400;
 
 const decoder = new TextDecoder();
@@ -38,6 +39,7 @@ export class ClipboardHistory {
         this._saveId = 0;
 
         this.items = [];          // {id, kind:'text'|'image', text?, file?, mime?, hash, pinned, time}
+        this.recentEmoji = [];
 
         this._dir = GLib.build_filenamev([GLib.get_user_data_dir(), 'win-clipboard']);
         this._imageDir = GLib.build_filenamev([this._dir, 'images']);
@@ -260,6 +262,13 @@ export class ClipboardHistory {
         }
     }
 
+    addRecentEmoji(ch) {
+        this.recentEmoji = [ch, ...this.recentEmoji.filter(e => e !== ch)].slice(0, MAX_RECENT_EMOJI);
+        this._scheduleSave();
+    }
+
+    // ---- persistence ----------------------------------------------------------
+
     _load() {
         let data = null;
         try {
@@ -279,6 +288,8 @@ export class ClipboardHistory {
                     return typeof i.text === 'string';
                 return typeof i.file === 'string' && GLib.file_test(i.file, GLib.FileTest.EXISTS);
             });
+            if (Array.isArray(data.recentEmoji))
+                this.recentEmoji = data.recentEmoji.filter(e => typeof e === 'string').slice(0, MAX_RECENT_EMOJI);
         }
         this._trim();
         this._removeOrphanImages();
@@ -314,7 +325,7 @@ export class ClipboardHistory {
         // is kept only when "keep-history" is on (default).
         const keepAll = this._settings.get_boolean('keep-history');
         const items = keepAll ? this.items : this.items.filter(i => i.pinned);
-        const json = JSON.stringify({version: 1, items});
+        const json = JSON.stringify({version: 1, items, recentEmoji: this.recentEmoji});
         const bytes = new GLib.Bytes(encoder.encode(json));
         const file = Gio.File.new_for_path(this._dataFile);
         const flags = Gio.FileCreateFlags.PRIVATE | Gio.FileCreateFlags.REPLACE_DESTINATION;

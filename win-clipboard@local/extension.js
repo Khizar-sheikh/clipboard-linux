@@ -83,6 +83,8 @@ export default class WinClipboardExtension extends Extension {
     }
 
     _insertText(text, kind) {
+        if (kind === 'emoji')
+            this._history.addRecentEmoji(text);
         this._history.copyToClipboard({kind: 'text', text});
         if (this._settings.get_boolean('paste-on-select'))
             this._later(PASTE_DELAY_MS, () => this._sendPasteKeys());
