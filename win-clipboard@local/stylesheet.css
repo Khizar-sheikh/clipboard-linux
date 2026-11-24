@@ -38,14 +38,15 @@
   border-radius: 6px;
   font-size: 12pt;
   padding: 0 6px;
+  border-bottom: 3px solid transparent;
 }
 
 .wcb-tab-icon { icon-size: 16px; }
 
 .wcb-dark .wcb-tab { color: rgba(255, 255, 255, 0.85); }
 .wcb-light .wcb-tab { color: rgba(0, 0, 0, 0.80); }
-.wcb-dark .wcb-tab:checked { background-color: rgba(255, 255, 255, 0.09); color: #fff; }
-.wcb-light .wcb-tab:checked { background-color: rgba(0, 0, 0, 0.06); color: #000; }
+.wcb-dark .wcb-tab:checked { background-color: rgba(255, 255, 255, 0.09); border-bottom-color: #4cc2ff; color: #fff; }
+.wcb-light .wcb-tab:checked { background-color: rgba(0, 0, 0, 0.06); border-bottom-color: #005fb8; color: #000; }
 
 /* ---- search ---- */
 .wcb-search {
