@@ -59,7 +59,9 @@
   border-width: 0 0 2px 0;
   border-style: solid;
   caret-color: currentColor;
+  box-shadow: none;
 }
+.wcb-search:focus, .wcb-search:hover { box-shadow: none; }
 .wcb-dark .wcb-search {
   background-color: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.35);
