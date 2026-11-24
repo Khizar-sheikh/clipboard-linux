@@ -84,7 +84,7 @@ export const ClipboardPopup = GObject.registerClass({
         this._panel = new St.BoxLayout({
             vertical: true,
             reactive: true,
-            style_class: 'wcb-panel wcb-dark',
+            style_class: `wcb-panel ${params.dark ? 'wcb-dark' : 'wcb-light'}`,
         });
         this.add_child(this._panel);
 

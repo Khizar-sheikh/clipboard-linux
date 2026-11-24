@@ -1,6 +1,7 @@
 // Windows-style clipboard history (Win+V) for GNOME Shell.
 
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
@@ -17,6 +18,7 @@ const RESTORE_DELAY_MS = 900;    // after pasting an emoji, put the previous cli
 export default class WinClipboardExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
+        this._interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
         this._history = new ClipboardHistory(this._settings);
         this._popup = null;
         this._timeouts = new Set();
@@ -40,6 +42,7 @@ export default class WinClipboardExtension extends Extension {
         this._history?.destroy();
         this._history = null;
         this._virtualKeyboard = null;
+        this._interface = null;
         this._settings = null;
     }
 
@@ -54,7 +57,9 @@ export default class WinClipboardExtension extends Extension {
     open() {
         this._targetWindow = global.display.focus_window;
         const anchor = this._getAnchor();
+        const dark = this._interface.get_string('color-scheme') === 'prefer-dark';
         const popup = new ClipboardPopup(this._history, {
+            dark,
             onPasteItem: item => this._pasteItem(item),
             onInsertText: (text, kind) => this._insertText(text, kind),
         });

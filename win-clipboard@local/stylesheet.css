@@ -19,6 +19,13 @@
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
 }
 
+.wcb-light.wcb-panel {
+  background-color: rgba(243, 243, 243, 0.99);
+  border: 1px solid rgba(0, 0, 0, 0.10);
+  color: #1b1b1b;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+}
+
 /* ---- tab bar ---- */
 .wcb-tabbar {
   spacing: 4px;
@@ -36,7 +43,9 @@
 .wcb-tab-icon { icon-size: 16px; }
 
 .wcb-dark .wcb-tab { color: rgba(255, 255, 255, 0.85); }
+.wcb-light .wcb-tab { color: rgba(0, 0, 0, 0.80); }
 .wcb-dark .wcb-tab:checked { background-color: rgba(255, 255, 255, 0.09); color: #fff; }
+.wcb-light .wcb-tab:checked { background-color: rgba(0, 0, 0, 0.06); color: #000; }
 
 /* ---- search ---- */
 .wcb-search {
@@ -55,7 +64,15 @@
   selection-background-color: #4cc2ff;
   selected-color: #000;
 }
+.wcb-light .wcb-search {
+  background-color: #ffffff;
+  border-color: rgba(0, 0, 0, 0.40);
+  color: #000;
+  selection-background-color: #005fb8;
+  selected-color: #fff;
+}
 .wcb-dark .wcb-search:focus { border-color: #4cc2ff; }
+.wcb-light .wcb-search:focus { border-color: #005fb8; }
 .wcb-search StLabel.hint-text { color: rgba(128, 128, 128, 0.95); }
 .wcb-search-icon { icon-size: 14px; padding-right: 6px; }
 
@@ -73,6 +90,7 @@
   font-size: 9.5pt;
 }
 .wcb-dark .wcb-clear-btn { background-color: rgba(255, 255, 255, 0.07); color: #fff; }
+.wcb-light .wcb-clear-btn { background-color: #ffffff; color: #000; border: 1px solid rgba(0, 0, 0, 0.08); }
 
 /* ---- content ---- */
 .wcb-content {
@@ -88,13 +106,16 @@
   text-align: left;
 }
 .wcb-dark .wcb-card { background-color: rgba(255, 255, 255, 0.055); }
+.wcb-light .wcb-card { background-color: #ffffff; }
 .wcb-dark .wcb-card:selected { border-color: #4cc2ff; }
+.wcb-light .wcb-card:selected { border-color: #005fb8; }
 
 .wcb-card-body { spacing: 6px; }
 .wcb-card-text { font-size: 10.5pt; }
 .wcb-dim { font-style: italic; color: rgba(128, 128, 128, 1); }
 .wcb-card-meta { font-size: 8pt; }
 .wcb-dark .wcb-card-meta { color: rgba(255, 255, 255, 0.50); }
+.wcb-light .wcb-card-meta { color: rgba(0, 0, 0, 0.50); }
 
 .wcb-card-image {
   height: 110px;
@@ -110,7 +131,9 @@
 }
 .wcb-icon { icon-size: 14px; }
 .wcb-dark .wcb-icon-btn { color: rgba(255, 255, 255, 0.55); }
+.wcb-light .wcb-icon-btn { color: rgba(0, 0, 0, 0.55); }
 .wcb-dark .wcb-pinned { color: #4cc2ff; }
+.wcb-light .wcb-pinned { color: #005fb8; }
 
 /* empty state */
 .wcb-empty { spacing: 8px; padding: 60px 20px 0 20px; }
@@ -125,6 +148,7 @@
   padding: 8px 0 2px 2px;
 }
 .wcb-dark .wcb-section-title { color: rgba(255, 255, 255, 0.70); }
+.wcb-light .wcb-section-title { color: rgba(0, 0, 0, 0.65); }
 
 .wcb-grid-row { spacing: 2px; }
 
@@ -146,5 +170,8 @@
 }
 
 .wcb-dark .wcb-emoji, .wcb-dark .wcb-symbol, .wcb-dark .wcb-kaomoji { color: #fff; }
+.wcb-light .wcb-emoji, .wcb-light .wcb-symbol, .wcb-light .wcb-kaomoji { color: #000; }
 .wcb-dark .wcb-kaomoji { background-color: rgba(255, 255, 255, 0.04); }
+.wcb-light .wcb-kaomoji { background-color: #ffffff; }
 .wcb-dark .wcb-emoji:selected, .wcb-dark .wcb-symbol:selected, .wcb-dark .wcb-kaomoji:selected { border-color: #4cc2ff; }
+.wcb-light .wcb-emoji:selected, .wcb-light .wcb-symbol:selected, .wcb-light .wcb-kaomoji:selected { border-color: #005fb8; }
