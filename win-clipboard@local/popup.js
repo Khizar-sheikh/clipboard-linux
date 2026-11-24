@@ -310,7 +310,7 @@ export const ClipboardPopup = GObject.registerClass({
             this._buildGrid(KAOMOJI, 3, 'wcb-kaomoji', null, ch => this._insert(ch, 'kaomoji'));
             break;
         case 'symbols':
-            this._buildGrid(SYMBOLS, 9, 'wcb-symbol', null, ch => this._insert(ch, 'symbol'));
+            this._buildGrid(SYMBOLS, 8, 'wcb-symbol', null, ch => this._insert(ch, 'symbol'));
             break;
         }
 
@@ -474,7 +474,7 @@ export const ClipboardPopup = GObject.registerClass({
         }
         sections.push(...EMOJI);
         const filter = q ? e => e.name.includes(q) || e.char === q : null;
-        this._buildGrid(sections, 9, 'wcb-emoji', filter, ch => this._insert(ch, 'emoji'));
+        this._buildGrid(sections, 8, 'wcb-emoji', filter, ch => this._insert(ch, 'emoji'));
     }
 
     _buildGrid(sections, cols, styleClass, filter, onActivate) {
