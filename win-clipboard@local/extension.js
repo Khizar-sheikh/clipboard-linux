@@ -119,6 +119,13 @@ export default class WinClipboardExtension extends Extension {
         const vk = this._virtualKeyboard;
         if (!vk)
             return;
+        // Make sure the app Win+V was opened from has the keyboard again.
+        const target = this._targetWindow;
+        try {
+            if (target && target.get_compositor_private() &&
+                global.display.focus_window !== target)
+                target.activate(global.get_current_time());
+        } catch {}
         // Terminals use Ctrl+Shift+V for paste.
         const keys = [Clutter.KEY_Control_L];
         if (this._isTerminal(this._targetWindow ?? global.display.focus_window))
