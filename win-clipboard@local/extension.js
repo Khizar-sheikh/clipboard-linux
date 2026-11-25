@@ -26,6 +26,7 @@ export default class WinClipboardExtension extends Extension {
             .get_default_seat()
             .create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
 
+        this._freeShortcutConflicts();
         Main.wm.addKeybinding('toggle-shortcut', this._settings,
             Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
@@ -44,6 +45,23 @@ export default class WinClipboardExtension extends Extension {
         this._virtualKeyboard = null;
         this._interface = null;
         this._settings = null;
+    }
+
+    /**
+     * Stock GNOME also binds Super+V to the notification list (Super+M does the
+     * same thing). Two actions on one shortcut fire randomly, so take Super+V.
+     */
+    _freeShortcutConflicts() {
+        try {
+            const mine = this._settings.get_strv('toggle-shortcut').map(a => a.toLowerCase());
+            const kb = new Gio.Settings({schema_id: 'org.gnome.shell.keybindings'});
+            const cur = kb.get_strv('toggle-message-tray');
+            const next = cur.filter(a => !mine.includes(a.toLowerCase()));
+            if (next.length !== cur.length)
+                kb.set_strv('toggle-message-tray', next);
+        } catch (e) {
+            logError(e, 'win-clipboard: could not free shortcut');
+        }
     }
 
     toggle() {
