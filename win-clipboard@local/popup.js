@@ -352,6 +352,7 @@ export const ClipboardPopup = GObject.registerClass({
         if (subtitle) {
             const sub = new St.Label({text: subtitle, style_class: 'wcb-empty-subtitle', x_align: Clutter.ActorAlign.CENTER});
             sub.clutter_text.line_wrap = true;
+            sub.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
             sub.clutter_text.line_alignment = Pango.Alignment.CENTER;
             box.add_child(sub);
         }
