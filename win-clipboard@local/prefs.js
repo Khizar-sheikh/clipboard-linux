@@ -34,6 +34,7 @@ export default class WinClipboardPrefs extends ExtensionPreferences {
 
         const shortcutRow = new Adw.EntryRow({
             title: 'Shortcut (e.g. <Super>v)',
+            use_markup: false,
             show_apply_button: true,
         });
         shortcutRow.text = settings.get_strv('toggle-shortcut')[0] ?? '';
