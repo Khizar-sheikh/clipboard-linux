@@ -42,6 +42,17 @@ echo "Installing Windows Clipboard (Win+V) for GNOME Shell $VER..."
 rm -rf "$DEST"
 mkdir -p "$DEST"
 cp -r "$SRC/." "$DEST/"
+if [ "$VER" -gt 48 ]; then
+    # tell newer shells it is OK to load
+    python3 - "$DEST/metadata.json" "$VER" <<'PY' || true
+import json, sys
+p, v = sys.argv[1], sys.argv[2]
+m = json.load(open(p))
+if v not in m["shell-version"]:
+    m["shell-version"].append(v)
+json.dump(m, open(p, "w"), indent=2)
+PY
+fi
 glib-compile-schemas "$DEST/schemas"
 green "  ✓ Files installed to $DEST"
 
@@ -61,7 +72,19 @@ PY
 gnome-extensions enable "$UUID" >/dev/null 2>&1 || true
 green "  ✓ Extension enabled"
 
-# 3. Is it already running?
+# 3. Free up Super+V (stock GNOME uses it for the notification list; Super+M still does that)
+TRAY="$(gsettings get org.gnome.shell.keybindings toggle-message-tray 2>/dev/null || echo '')"
+if echo "$TRAY" | grep -qi "<super>v"; then
+    NEW="$(python3 -c "
+import ast,sys
+s=sys.argv[1].replace('@as ','')
+l=[k for k in ast.literal_eval(s) if k.lower()!='<super>v']
+print(str(l))" "$TRAY")"
+    gsettings set org.gnome.shell.keybindings toggle-message-tray "$NEW"
+    green "  ✓ Super+V freed (notification list is still on Super+M)"
+fi
+
+# 4. Is it already running?
 if gnome-extensions info "$UUID" 2>/dev/null | grep -qiE "state: (active|enabled)"; then
     green "Done! Press Super+V (the Windows key + V) to open your clipboard history."
 else
