@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Windows Clipboard setup
+Comment=Switches on Win+V clipboard history the first time you log in
+Exec=/usr/bin/win-clipboard-enable --once
+OnlyShowIn=GNOME;Unity;
+NoDisplay=true
+X-GNOME-Autostart-Phase=Applications
+X-GNOME-Autostart-enabled=true

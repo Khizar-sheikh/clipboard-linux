@@ -1,0 +1,36 @@
+#!/bin/sh
+# Switches on the "Windows Clipboard (Win+V)" GNOME Shell extension for the
+# current user. The package runs this once per user at login (--once); users can
+# also run it by hand at any time.
+UUID="win-clipboard@local"
+MARK="${XDG_DATA_HOME:-$HOME/.local/share}/win-clipboard/.enabled-once"
+
+if [ "$1" = "--once" ] && [ -e "$MARK" ]; then
+    exit 0   # already done once; respect it if the user turned it off later
+fi
+
+case "${XDG_CURRENT_DESKTOP:-}" in
+    *GNOME*|*Unity*) ;;
+    *) [ "$1" = "--once" ] && exit 0
+       echo "This needs a GNOME desktop session." >&2; exit 1 ;;
+esac
+
+# Wait (up to 60 s) for GNOME Shell to be ready and to know the extension.
+i=0
+while [ $i -lt 60 ]; do
+    if gnome-extensions info "$UUID" >/dev/null 2>&1; then
+        if gnome-extensions enable "$UUID"; then
+            mkdir -p "$(dirname "$MARK")"
+            touch "$MARK"
+            [ "$1" = "--once" ] || echo "Windows Clipboard is on. Press Super+V."
+            exit 0
+        fi
+        break
+    fi
+    i=$((i + 1))
+    sleep 1
+done
+
+[ "$1" = "--once" ] && exit 0
+echo "GNOME Shell has not loaded the extension yet. Log out and back in, then try again." >&2
+exit 1
