@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Windows Clipboard setup
+Name=Clipboard Linux setup
 Comment=Switches on Win+V clipboard history the first time you log in
 Exec=/usr/bin/win-clipboard-enable --once
 OnlyShowIn=GNOME;Unity;

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installer for "Windows Clipboard (Win+V)" — a GNOME Shell extension.
+# Installer for "Clipboard Linux (Win+V)" — a GNOME Shell extension.
 # Works on Ubuntu 23.10+/24.04+, Fedora 39+, Debian 13+, and any distro with GNOME Shell 45–48.
 # Usage:  ./install.sh            (no sudo needed — installs for the current user only)
 set -euo pipefail
@@ -36,7 +36,7 @@ if [ "$VER" -gt 48 ]; then
 fi
 [ -f "$SRC/metadata.json" ] || { red "Missing $SRC — run install.sh from the win-clipboard folder."; exit 1; }
 
-echo "Installing Windows Clipboard (Win+V) for GNOME Shell $VER..."
+echo "Installing Clipboard Linux (Win+V) for GNOME Shell $VER..."
 
 # 1. Copy the extension and compile its settings schema
 rm -rf "$DEST"

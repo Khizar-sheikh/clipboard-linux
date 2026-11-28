@@ -1,7 +1,7 @@
 {
   "uuid": "win-clipboard@local",
-  "name": "Windows Clipboard (Win+V)",
-  "description": "Clipboard history like Windows: press Super+V to see everything you copied (text and images), pin items, delete them, and paste with one click.",
+  "name": "Clipboard Linux (Win+V)",
+  "description": "Windows-style clipboard history for GNOME. Press Super+V to see everything you copied (text and images), pin or delete items and paste with one click. Includes Emoji, Kaomoji and Symbols tabs.",
   "shell-version": [
     "45",
     "46",
@@ -9,5 +9,6 @@
     "48"
   ],
   "settings-schema": "org.gnome.shell.extensions.win-clipboard",
-  "version": 1
+  "version": 1,
+  "url": "https://github.com/Khizar-sheikh/clipboard-linux"
 }

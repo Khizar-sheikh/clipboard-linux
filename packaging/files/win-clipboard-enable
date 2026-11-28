@@ -1,5 +1,5 @@
 #!/bin/sh
-# Switches on the "Windows Clipboard (Win+V)" GNOME Shell extension for the
+# Switches on the "Clipboard Linux (Win+V)" GNOME Shell extension for the
 # current user by adding it to GNOME's list of enabled extensions. GNOME Shell
 # watches that list, so this works at any time, even before the shell is ready.
 # The package runs this once per user at login (--once); users can also run it
@@ -33,6 +33,6 @@ if [ "$1" != "--once" ]; then
     if [ "$(gsettings get org.gnome.shell disable-user-extensions 2>/dev/null)" = "true" ]; then
         echo "Note: extensions are switched off globally. Turn them on in the Extensions app."
     fi
-    echo "Windows Clipboard is on. If Super+V does nothing yet, log out and back in once."
+    echo "Clipboard Linux is on. If Super+V does nothing yet, log out and back in once."
 fi
 exit 0

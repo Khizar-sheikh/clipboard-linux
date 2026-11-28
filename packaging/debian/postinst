@@ -2,7 +2,7 @@
 set -e
 if [ "$1" = "configure" ]; then
     echo ""
-    echo "  Windows Clipboard (Win+V) installed."
+    echo "  Clipboard Linux (Win+V) installed."
     echo "  Log out and log back in, then press Super+V (Windows key + V)."
     echo ""
 fi

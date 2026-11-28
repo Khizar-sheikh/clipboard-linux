@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Removes "Windows Clipboard (Win+V)".  Usage: ./uninstall.sh [--purge]
+# Removes "Clipboard Linux (Win+V)".  Usage: ./uninstall.sh [--purge]
 #   --purge  also deletes your saved clipboard history (~/.local/share/win-clipboard)
 set -euo pipefail
 UUID="win-clipboard@local"

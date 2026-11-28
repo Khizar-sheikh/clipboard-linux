@@ -44,8 +44,8 @@ Installed-Size: $SIZE
 Depends: gnome-shell (>= 45), gnome-shell (<< 49)
 Section: gnome
 Priority: optional
-Homepage: https://extensions.gnome.org/
-Description: Windows-style clipboard history (Win+V) for GNOME
+Homepage: https://github.com/Khizar-sheikh/clipboard-linux
+Description: Clipboard Linux - Windows-style clipboard history (Win+V) for GNOME
  Press Super+V (the Windows key + V) to open a panel with everything you
  copied: text and images. Click an item to paste it into the current app,
  pin items, delete them or clear all, just like Windows 10/11. Includes
