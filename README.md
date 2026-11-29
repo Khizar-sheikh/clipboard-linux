@@ -157,6 +157,52 @@ flowchart LR
 - **`popup.js`** is the panel: tabs, search, cards, grids and keyboard navigation, built with GNOME Shell's own toolkit (St).
 - **`extension.js`** registers the shortcut, places the panel at the text cursor, and pastes by sending <kbd>Ctrl</kbd>+<kbd>V</kbd> (or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> in terminals) through a virtual keyboard.
 
+## ❓ FAQ
+
+<details>
+<summary><b>I pressed Super+V and nothing happens.</b></summary>
+
+1. Log out and back in once after installing (Wayland requires it).
+2. Check it's running: `gnome-extensions info win-clipboard@local` should say `State: ACTIVE`.
+3. If it says *disabled*, run `gnome-extensions enable win-clipboard@local` (or `win-clipboard-enable` if you used the `.deb`).
+4. Make sure user extensions are allowed: `gsettings get org.gnome.shell disable-user-extensions` should be `false`.
+</details>
+
+<details>
+<summary><b>Super+V used to open my notifications.</b></summary>
+
+Stock GNOME also binds <kbd>Super</kbd>+<kbd>V</kbd> to the notification list. Clipboard Linux takes over
+<kbd>Super</kbd>+<kbd>V</kbd>; notifications stay on <kbd>Super</kbd>+<kbd>M</kbd>.
+</details>
+
+<details>
+<summary><b>An app didn't receive the paste.</b></summary>
+
+Auto-paste presses <kbd>Ctrl</kbd>+<kbd>V</kbd> for you (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> in known terminals).
+If an app uses a different paste shortcut, turn off *Paste automatically* — the item is still
+copied and you can paste it yourself.
+</details>
+
+<details>
+<summary><b>Is rich text / formatting kept?</b></summary>
+
+Plain text and images are kept. Formatting (HTML / rich text) is not.
+</details>
+
+<details>
+<summary><b>Where is my history stored? How do I wipe it?</b></summary>
+
+In `~/.local/share/win-clipboard/`. Use **Clear all** in the panel (keeps pinned items) or run
+`./uninstall.sh --purge` to delete everything.
+</details>
+
+<details>
+<summary><b>Does it work on KDE, XFCE or Ubuntu 22.04?</b></summary>
+
+No — it needs GNOME Shell 45 or newer. KDE Plasma already has a built-in clipboard history
+(<kbd>Meta</kbd>+<kbd>V</kbd>).
+</details>
+
 ## 🗑️ Uninstall
 
 ```bash
