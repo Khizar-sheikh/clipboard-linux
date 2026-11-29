@@ -141,6 +141,22 @@ Open them with `gnome-extensions prefs win-clipboard@local` or from the **Extens
 | History size | **50** | How many unpinned items to remember (5 – 500). Windows keeps 25. |
 | Shortcut | `<Super>v` | Any GNOME accelerator, e.g. `<Ctrl><Alt>v`. |
 
+## 🧠 How it works
+
+```mermaid
+flowchart LR
+    A[App copies something] -->|clipboard owner changed| B(history.js<br/>records text / image)
+    B --> C[(~/.local/share/win-clipboard<br/>history.json + images)]
+    K[Super + V] --> D(popup.js<br/>Win+V panel)
+    B --> D
+    D -->|item chosen| E(extension.js<br/>puts it back on the clipboard)
+    E -->|virtual Ctrl+V| F[Focused app pastes it]
+```
+
+- **`history.js`** listens to GNOME's clipboard selection, de-duplicates entries, stores images as files and saves everything to `~/.local/share/win-clipboard/` (`chmod 700`).
+- **`popup.js`** is the panel: tabs, search, cards, grids and keyboard navigation, built with GNOME Shell's own toolkit (St).
+- **`extension.js`** registers the shortcut, places the panel at the text cursor, and pastes by sending <kbd>Ctrl</kbd>+<kbd>V</kbd> (or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> in terminals) through a virtual keyboard.
+
 ## 🗑️ Uninstall
 
 ```bash
