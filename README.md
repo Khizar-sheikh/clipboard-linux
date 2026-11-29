@@ -211,6 +211,34 @@ sudo apt remove gnome-shell-extension-win-clipboard   # if installed from the .d
 ./uninstall.sh --purge                                  # …and delete saved history
 ```
 
+## 🛠️ Development
+
+```text
+clipboard-linux/
+├── win-clipboard@local/      the GNOME Shell extension
+│   ├── extension.js          shortcut, positioning, auto-paste
+│   ├── history.js            clipboard watching, pinning, persistence
+│   ├── popup.js              the Win+V panel
+│   ├── data.js               emoji / kaomoji / symbols
+│   ├── prefs.js              settings window (libadwaita)
+│   ├── stylesheet.css        Windows 11 look, light + dark
+│   └── schemas/              GSettings schema
+├── packaging/                .deb metadata, first-login helper, autostart entry
+├── install.sh · uninstall.sh
+├── build-deb.sh · build-zip.sh
+└── docs/assets/              logo, screenshots, demo
+```
+
+```bash
+./install.sh                        # install your working copy, then log out/in
+journalctl -f -o cat /usr/bin/gnome-shell   # watch for errors
+./build-deb.sh                      # → dist/*.deb   (VERSION=1.0.1 ./build-deb.sh to bump)
+./build-zip.sh                      # → dist/*.zip
+```
+
+Tested on **Ubuntu 24.04 (GNOME Shell 46)**. Bug reports and pull requests for other
+distributions are very welcome.
+
 ## 🤝 Contributing
 
 1. Fork the repo and create a branch.
