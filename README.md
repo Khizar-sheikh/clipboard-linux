@@ -44,12 +44,13 @@ daemon, no tray icon, no setup.
 |---|---|
 | 📋 **Clipboard history** | Text and images, newest first. Copy the same thing twice and it simply moves to the top. |
 | ⚡ **One-click paste** | Click an item or press <kbd>Enter</kbd> — it's pasted into the focused app. Terminals automatically get <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>. |
-| 📌 **Pin favourites** | Pinned items never expire and survive **Clear all**, exactly like Windows. |
+| 📌 **Pin favourites** | Pinned items are kept forever — the automatic cleanup never touches them. |
+| 🧹 **Cleans up after itself** | Unpinned items are deleted automatically after **24 hours**, text and images alike. **Clear all** wipes everything (pinned too) after asking you first. |
 | 🔎 **Instant search** | Just start typing to filter your history. |
 | 😀 **Emoji, Kaomoji & Symbols** | The full Windows 11 panel: emoji with search and *Most recently used*, kaomoji `¯\_(ツ)_/¯` and symbols `€ ± → Ω`. Inserting them never pollutes your history. |
 | 🎯 **Opens at your cursor** | Appears next to the text caret (or the mouse pointer) and flips above it near the screen edge. |
 | 🌗 **Light & dark** | Follows your system colour scheme with a clean Windows 11 look. |
-| 💾 **Survives restarts** | History is kept across reboots (or only pinned items — your choice). |
+| 💾 **Survives restarts** | History is kept across reboots (or only pinned items — your choice), still subject to the 24-hour cleanup. |
 | 🔒 **Private by design** | Stored locally with owner-only permissions. Passwords from password managers (KeePassXC, …) are never recorded. Nothing leaves your machine. |
 | ⌨️ **Keyboard first** | Everything works without a mouse. |
 
@@ -139,6 +140,9 @@ Open them with `gnome-extensions prefs win-clipboard@local` or from the **Extens
 | Paste automatically | **On** | Choosing an item pastes it. Off = it's only copied, you paste yourself. |
 | Keep history after restart | **On** | Off = only pinned items survive a restart (exact Windows behaviour). |
 | History size | **50** | How many unpinned items to remember (5 – 500). Windows keeps 25. |
+
+> **Retention is fixed:** unpinned items are deleted 24 hours after they were last copied, whatever the
+> settings above say. Pin anything you want to keep.
 | Shortcut | `<Super>v` | Any GNOME accelerator, e.g. `<Ctrl><Alt>v`. |
 
 ## 🧠 How it works
@@ -153,7 +157,7 @@ flowchart LR
     E -->|virtual Ctrl+V| F[Focused app pastes it]
 ```
 
-- **`history.js`** listens to GNOME's clipboard selection, de-duplicates entries, stores images as files and saves everything to `~/.local/share/win-clipboard/` (`chmod 700`).
+- **`history.js`** listens to GNOME's clipboard selection, de-duplicates entries, stores images as files and saves everything to `~/.local/share/win-clipboard/` (`chmod 700`). At startup and every 10 minutes it deletes unpinned entries older than 24 hours — from the list, `history.json` and the image folder.
 - **`popup.js`** is the panel: tabs, search, cards, grids and keyboard navigation, built with GNOME Shell's own toolkit (St).
 - **`extension.js`** registers the shortcut, places the panel at the text cursor, and pastes by sending <kbd>Ctrl</kbd>+<kbd>V</kbd> (or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> in terminals) through a virtual keyboard.
 
@@ -190,10 +194,19 @@ Plain text and images are kept. Formatting (HTML / rich text) is not.
 </details>
 
 <details>
+<summary><b>How long are items kept?</b></summary>
+
+Unpinned items are deleted automatically **24 hours** after you last copied them (text and images).
+The cleanup runs when the extension starts and every 10 minutes while it runs. **Pinned items are
+never deleted automatically** — only by unpinning/deleting them or with **Clear all**. Copying or
+pasting an item again moves it to the top and restarts its 24 hours.
+</details>
+
+<details>
 <summary><b>Where is my history stored? How do I wipe it?</b></summary>
 
-In `~/.local/share/win-clipboard/`. Use **Clear all** in the panel (keeps pinned items) or run
-`./uninstall.sh --purge` to delete everything.
+In `~/.local/share/win-clipboard/`. Use **Clear all** in the panel — it asks for confirmation, then
+deletes **everything, including pinned items** — or run `./uninstall.sh --purge`.
 </details>
 
 <details>
@@ -217,7 +230,7 @@ sudo apt remove gnome-shell-extension-win-clipboard   # if installed from the .d
 clipboard-linux/
 ├── win-clipboard@local/      the GNOME Shell extension
 │   ├── extension.js          shortcut, positioning, auto-paste
-│   ├── history.js            clipboard watching, pinning, persistence
+│   ├── history.js            clipboard watching, pinning, persistence, 24h cleanup
 │   ├── popup.js              the Win+V panel
 │   ├── data.js               emoji / kaomoji / symbols
 │   ├── prefs.js              settings window (libadwaita)
