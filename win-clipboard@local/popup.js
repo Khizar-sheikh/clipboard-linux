@@ -374,7 +374,7 @@ export const ClipboardPopup = GObject.registerClass({
             if (q)
                 this._emptyState('No matches', 'Nothing in your clipboard history matches your search.');
             else
-                this._emptyState('You haven\'t copied anything yet', 'Copy text or images and they\'ll show up here. Pin the things you use often.');
+                this._emptyState('You haven\'t copied anything yet', 'Copy text or images and they\'ll show up here for 24 hours. Pin the things you want to keep.');
             return;
         }
 

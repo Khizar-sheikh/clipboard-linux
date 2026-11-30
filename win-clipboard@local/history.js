@@ -20,6 +20,10 @@ const MAX_TEXT_LENGTH = 4 * 1024 * 1024;   // same limit as Windows (4 MB)
 const MAX_IMAGE_BYTES = 32 * 1024 * 1024;
 const MAX_RECENT_EMOJI = 18;
 const SAVE_DELAY_MS = 400;
+// Unpinned entries are deleted automatically once they are older than this.
+// Pinned entries are never removed by the automatic cleanup.
+const MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const CLEANUP_INTERVAL_SECONDS = 10 * 60;
 
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
@@ -38,6 +42,7 @@ export class ClipboardHistory {
         this._destroyed = false;
         this._readId = 0;
         this._saveId = 0;
+        this._cleanupId = 0;
 
         this.items = [];          // {id, kind:'text'|'image', text?, file?, mime?, hash, pinned, time}
         this.recentEmoji = [];
@@ -49,6 +54,13 @@ export class ClipboardHistory {
         GLib.chmod(this._dir, 0o700);
 
         this._load();
+
+        // Remove expired entries now, then keep checking while running.
+        this.removeExpired();
+        this._cleanupId = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, CLEANUP_INTERVAL_SECONDS, () => {
+            this.removeExpired();
+            return GLib.SOURCE_CONTINUE;
+        });
 
         this._settingsIds = [
             settings.connect('changed::history-size', () => {
@@ -83,6 +95,9 @@ export class ClipboardHistory {
         if (this._readId)
             GLib.source_remove(this._readId);
         this._readId = 0;
+        if (this._cleanupId)
+            GLib.source_remove(this._cleanupId);
+        this._cleanupId = 0;
         if (this._saveId) {
             GLib.source_remove(this._saveId);
             this._saveId = 0;
@@ -206,6 +221,22 @@ export class ClipboardHistory {
                 this._deleteFiles(item);
         }
         this.items = keep;
+    }
+
+    /**
+     * Deletes unpinned entries copied more than 24 hours ago, text and images
+     * alike, from memory and from disk. Pinned entries are always kept.
+     * Returns the number of entries removed.
+     */
+    removeExpired() {
+        const cutoff = Date.now() - MAX_AGE_MS;
+        const expired = this.items.filter(i => !i.pinned && !(i.time > cutoff));
+        if (expired.length === 0)
+            return 0;
+        this.items = this.items.filter(i => !expired.includes(i));
+        expired.forEach(i => this._deleteFiles(i));
+        this._changed();
+        return expired.length;
     }
 
     _deleteFiles(item) {
