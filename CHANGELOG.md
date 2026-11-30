@@ -3,6 +3,16 @@
 All notable changes to Clipboard Linux are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] — 2026-12-01
+
+### Added
+- **Automatic cleanup:** unpinned clipboard items (text and images) are deleted 24 hours after they were last copied. The cleanup runs when the extension starts and every 10 minutes while it runs, and removes expired items from the panel, `history.json` and the saved image files.
+
+### Changed
+- **Pinned items are kept permanently** — the automatic cleanup never removes them.
+- **Clear all** now deletes every item, **including pinned ones**, after a confirmation (*Delete all items, including pinned ones?*). <kbd>Enter</kbd> confirms, <kbd>Esc</kbd> cancels. The button is enabled whenever the history isn't empty.
+- The empty-state hint now mentions the 24-hour retention.
+
 ## [1.0.0] — 2026-11-29
 
 First public release.
@@ -27,4 +37,5 @@ First public release.
 - Empty-state hint being cut off instead of wrapping.
 - Shortcut row title not showing in preferences.
 
+[1.1.0]: https://github.com/Khizar-sheikh/clipboard-linux/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Khizar-sheikh/clipboard-linux/releases/tag/v1.0.0

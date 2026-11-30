@@ -4,7 +4,7 @@
 set -euo pipefail
 
 PKG="gnome-shell-extension-win-clipboard"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.1.0}"
 MAINTAINER="${MAINTAINER:-win-clipboard maintainers <win-clipboard@localhost>}"
 UUID="win-clipboard@local"
 

@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Khizar-sheikh/clipboard-linux/releases/latest"><img alt="Release" src="https://img.shields.io/badge/release-v1.0.0-0078d4?style=flat-square"></a>
+  <a href="https://github.com/Khizar-sheikh/clipboard-linux/releases/latest"><img alt="Release" src="https://img.shields.io/badge/release-v1.1.0-0078d4?style=flat-square"></a>
   <img alt="GNOME 45–48" src="https://img.shields.io/badge/GNOME-45%20%E2%80%93%2048-4a86cf?style=flat-square&logo=gnome&logoColor=white">
   <img alt="Wayland and X11" src="https://img.shields.io/badge/Wayland%20%7C%20X11-supported-2ea44f?style=flat-square">
   <img alt="Ubuntu" src="https://img.shields.io/badge/Ubuntu-24.04%2B-E95420?style=flat-square&logo=ubuntu&logoColor=white">
@@ -61,11 +61,11 @@ daemon, no tray icon, no setup.
 
 ### Option 1 — `.deb` package (Ubuntu / Debian)
 
-Download `gnome-shell-extension-win-clipboard_1.0.0_all.deb` from the
+Download `gnome-shell-extension-win-clipboard_1.1.0_all.deb` from the
 [**latest release**](https://github.com/Khizar-sheikh/clipboard-linux/releases/latest), then:
 
 ```bash
-sudo apt install ./gnome-shell-extension-win-clipboard_1.0.0_all.deb
+sudo apt install ./gnome-shell-extension-win-clipboard_1.1.0_all.deb
 ```
 
 **Log out and back in** — it switches itself on at your first login. Press <kbd>Super</kbd>+<kbd>V</kbd>. 🎉

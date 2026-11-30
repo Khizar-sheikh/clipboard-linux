@@ -9,6 +9,6 @@
     "48"
   ],
   "settings-schema": "org.gnome.shell.extensions.win-clipboard",
-  "version": 1,
+  "version": 2,
   "url": "https://github.com/Khizar-sheikh/clipboard-linux"
 }
