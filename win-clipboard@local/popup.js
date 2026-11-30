@@ -134,10 +134,28 @@ export const ClipboardPopup = GObject.registerClass({
             can_focus: false,
             y_align: Clutter.ActorAlign.CENTER,
         });
-        this._clearBtn.connect('clicked', () => this._history.clearUnpinned());
+        this._clearBtn.connect('clicked', () => this._showClearConfirm(true));
         this._header.add_child(this._title);
         this._header.add_child(this._clearBtn);
         this._panel.add_child(this._header);
+
+        // "Clear all" confirmation (Enter confirms, Esc cancels)
+        this._confirm = new St.BoxLayout({vertical: true, style_class: 'wcb-confirm', visible: false});
+        const confirmText = new St.Label({
+            style_class: 'wcb-confirm-text',
+            text: 'Delete all items, including pinned ones?',
+        });
+        confirmText.clutter_text.line_wrap = true;
+        const confirmButtons = new St.BoxLayout({style_class: 'wcb-confirm-buttons', x_align: Clutter.ActorAlign.END});
+        const cancelBtn = new St.Button({style_class: 'wcb-confirm-btn', label: 'Cancel', can_focus: false});
+        const deleteBtn = new St.Button({style_class: 'wcb-confirm-btn wcb-danger', label: 'Delete all', can_focus: false});
+        cancelBtn.connect('clicked', () => this._showClearConfirm(false));
+        deleteBtn.connect('clicked', () => this._confirmClearAll());
+        confirmButtons.add_child(cancelBtn);
+        confirmButtons.add_child(deleteBtn);
+        this._confirm.add_child(confirmText);
+        this._confirm.add_child(confirmButtons);
+        this._panel.add_child(this._confirm);
 
         // Scrollable content
         this._content = new St.BoxLayout({vertical: true, style_class: 'wcb-content', x_expand: true});
@@ -269,7 +287,7 @@ export const ClipboardPopup = GObject.registerClass({
         this._tab = id;
         for (const [tabId, btn] of Object.entries(this._tabButtons))
             btn.checked = tabId === id;
-        this._clearBtn.visible = id === 'clipboard';
+        this._showClearConfirm(false);
         this._title.text = TABS.find(t => t.id === id).name;
         this._refresh(false);
         if (!this._closed)
@@ -367,7 +385,7 @@ export const ClipboardPopup = GObject.registerClass({
         if (q)
             items = items.filter(i => i.kind === 'text' && i.text.toLowerCase().includes(q));
 
-        this._clearBtn.reactive = this._history.items.some(i => !i.pinned);
+        this._clearBtn.reactive = this._history.items.length > 0;
         this._clearBtn.opacity = this._clearBtn.reactive ? 255 : 110;
 
         if (items.length === 0) {
@@ -455,6 +473,17 @@ export const ClipboardPopup = GObject.registerClass({
 
         card.connect('clicked', () => this._pasteItem(item));
         return card;
+    }
+
+    _showClearConfirm(show) {
+        show = show && this._tab === 'clipboard' && this._history.items.length > 0;
+        this._confirm.visible = show;
+        this._clearBtn.visible = !show && this._tab === 'clipboard';
+    }
+
+    _confirmClearAll() {
+        this._showClearConfirm(false);
+        this._history.clearAll();
     }
 
     _pasteItem(item) {
@@ -569,6 +598,18 @@ export const ClipboardPopup = GObject.registerClass({
         if (sup && (sym === Clutter.KEY_v || sym === Clutter.KEY_V)) {
             this.close();
             return Clutter.EVENT_STOP;
+        }
+
+        // While "Clear all" asks for confirmation: Enter deletes, Esc cancels.
+        if (this._confirm.visible) {
+            if (sym === Clutter.KEY_Escape) {
+                this._showClearConfirm(false);
+                return Clutter.EVENT_STOP;
+            }
+            if (sym === Clutter.KEY_Return || sym === Clutter.KEY_KP_Enter || sym === Clutter.KEY_ISO_Enter) {
+                this._confirmClearAll();
+                return Clutter.EVENT_STOP;
+            }
         }
 
         switch (sym) {

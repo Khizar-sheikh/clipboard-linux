@@ -99,6 +99,29 @@
 .wcb-dark .wcb-clear-btn:hover { background-color: rgba(255, 255, 255, 0.12); }
 .wcb-light .wcb-clear-btn:hover { background-color: rgba(0, 0, 0, 0.04); }
 
+/* ---- "Clear all" confirmation ---- */
+.wcb-confirm {
+  spacing: 8px;
+  margin: 0 8px 8px 0;
+  padding: 10px 12px;
+  border-radius: 7px;
+}
+.wcb-dark .wcb-confirm { background-color: rgba(255, 255, 255, 0.07); }
+.wcb-light .wcb-confirm { background-color: #ffffff; border: 1px solid rgba(0, 0, 0, 0.08); }
+.wcb-confirm-text { font-size: 10pt; }
+.wcb-confirm-buttons { spacing: 6px; }
+.wcb-confirm-btn {
+  padding: 4px 12px;
+  border-radius: 5px;
+  font-size: 9.5pt;
+}
+.wcb-dark .wcb-confirm-btn { background-color: rgba(255, 255, 255, 0.08); color: #fff; }
+.wcb-light .wcb-confirm-btn { background-color: rgba(0, 0, 0, 0.05); color: #000; }
+.wcb-dark .wcb-confirm-btn:hover { background-color: rgba(255, 255, 255, 0.14); }
+.wcb-light .wcb-confirm-btn:hover { background-color: rgba(0, 0, 0, 0.09); }
+.wcb-confirm-btn.wcb-danger, .wcb-confirm-btn.wcb-danger:hover { background-color: #c42b1c; color: #fff; }
+.wcb-confirm-btn.wcb-danger:hover { background-color: #b22719; }
+
 /* ---- content ---- */
 .wcb-content {
   spacing: 6px;

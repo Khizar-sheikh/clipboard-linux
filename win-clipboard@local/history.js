@@ -272,10 +272,10 @@ export class ClipboardHistory {
         this._changed();
     }
 
-    /** Like Windows "Clear all": removes everything except pinned items. */
-    clearUnpinned() {
-        const removed = this.items.filter(i => !i.pinned);
-        this.items = this.items.filter(i => i.pinned);
+    /** "Clear all": removes every entry, pinned ones included. The panel asks first. */
+    clearAll() {
+        const removed = this.items;
+        this.items = [];
         removed.forEach(i => this._deleteFiles(i));
         this._changed();
     }
