@@ -1,11 +1,11 @@
-# Clipboard Linux — Windows-style Clipboard History for Linux (GNOME)
+# Clipboard Linux - Windows-style Clipboard History for Linux (GNOME)
 
 <p align="center">
-  <img src="docs/assets/banner.png" alt="Clipboard Linux — Windows-style clipboard history for GNOME" width="100%">
+  <img src="docs/assets/banner.png" alt="Clipboard Linux - Windows-style clipboard history for GNOME" width="100%">
 </p>
 
 <p align="center">
-  <b>Press <kbd>Super</kbd> + <kbd>V</kbd> and get the clipboard history you know from Windows — on Linux.</b>
+  <b>Press <kbd>Super</kbd> + <kbd>V</kbd> and get the clipboard history you know from Windows - on Linux.</b>
 </p>
 
 <p align="center">
@@ -33,28 +33,28 @@
 ## ✨ Why Clipboard Linux?
 
 Linux copies one thing at a time. Copy something new and the old one is gone.
-**Clipboard Linux** remembers everything you copy — text *and* images — and brings it back
+**Clipboard Linux** remembers everything you copy - text *and* images - and brings it back
 with the shortcut Windows users already have in their fingers: **<kbd>Super</kbd> + <kbd>V</kbd>**.
 
 It is a native GNOME Shell extension, so it works on **Wayland and X11**, opens instantly
 next to your text cursor, and pastes straight into the app you were using. No background
 daemon, no tray icon, no setup.
 
-> **Clipboard Linux** is the **clipboard manager for Linux** that works exactly like the Windows clipboard history (Win+V). If you switched from Windows to Ubuntu, Fedora or any other GNOME-based distro and missed pressing <kbd>Super</kbd>+<kbd>V</kbd> — this extension brings that back.
+> **Clipboard Linux** is the **clipboard manager for Linux** that works exactly like the Windows clipboard history (Win+V). If you switched from Windows to Ubuntu, Fedora or any other GNOME-based distro and missed pressing <kbd>Super</kbd>+<kbd>V</kbd> - this extension brings that back.
 
 ## 🚀 Features
 
 | | |
 |---|---|
 | 📋 **Clipboard history** | Text and images, newest first. Copy the same thing twice and it simply moves to the top. |
-| ⚡ **One-click paste** | Click an item or press <kbd>Enter</kbd> — it's pasted into the focused app. Terminals automatically get <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>. |
-| 📌 **Pin favourites** | Pinned items are kept forever — the automatic cleanup never touches them. |
+| ⚡ **One-click paste** | Click an item or press <kbd>Enter</kbd> - it's pasted into the focused app. Terminals automatically get <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>. |
+| 📌 **Pin favourites** | Pinned items are kept forever - the automatic cleanup never touches them. |
 | 🧹 **Cleans up after itself** | Unpinned items are deleted automatically after **24 hours**, text and images alike. **Clear all** wipes everything (pinned too) after asking you first. |
 | 🔎 **Instant search** | Just start typing to filter your history. |
 | 😀 **Emoji, Kaomoji & Symbols** | The full Windows 11 panel: emoji with search and *Most recently used*, kaomoji `¯\_(ツ)_/¯` and symbols `€ ± → Ω`. Inserting them never pollutes your history. |
 | 🎯 **Opens at your cursor** | Appears next to the text caret (or the mouse pointer) and flips above it near the screen edge. |
 | 🌗 **Light & dark** | Follows your system colour scheme with a clean Windows 11 look. |
-| 💾 **Survives restarts** | History is kept across reboots (or only pinned items — your choice), still subject to the 24-hour cleanup. |
+| 💾 **Survives restarts** | History is kept across reboots (or only pinned items - your choice), still subject to the 24-hour cleanup. |
 | 🔒 **Private by design** | Stored locally with owner-only permissions. Passwords from password managers (KeePassXC, …) are never recorded. Nothing leaves your machine. |
 | ⌨️ **Keyboard first** | Everything works without a mouse. |
 
@@ -63,7 +63,7 @@ daemon, no tray icon, no setup.
 > **Requirements:** a GNOME desktop, GNOME Shell **45 – 48** (Ubuntu 24.04+, Fedora 39+, Debian 13+, …).
 > Check yours with `gnome-shell --version`.
 
-### Option 1 — `.deb` package (Ubuntu / Debian)
+### Option 1 - `.deb` package (Ubuntu / Debian)
 
 Download `gnome-shell-extension-win-clipboard_1.1.0_all.deb` from the
 [**latest release**](https://github.com/Khizar-sheikh/clipboard-linux/releases/latest), then:
@@ -72,9 +72,9 @@ Download `gnome-shell-extension-win-clipboard_1.1.0_all.deb` from the
 sudo apt install ./gnome-shell-extension-win-clipboard_1.1.0_all.deb
 ```
 
-**Log out and back in** — it switches itself on at your first login. Press <kbd>Super</kbd>+<kbd>V</kbd>. 🎉
+**Log out and back in** - it switches itself on at your first login. Press <kbd>Super</kbd>+<kbd>V</kbd>. 🎉
 
-### Option 2 — install script (any GNOME distro, no sudo)
+### Option 2 - install script (any GNOME distro, no sudo)
 
 ```bash
 git clone https://github.com/Khizar-sheikh/clipboard-linux.git
@@ -84,7 +84,7 @@ cd clipboard-linux
 
 Log out and back in, then press <kbd>Super</kbd>+<kbd>V</kbd>.
 
-### Option 3 — extension zip
+### Option 3 - extension zip
 
 ```bash
 ./build-zip.sh
@@ -115,12 +115,12 @@ gnome-extensions enable win-clipboard@local
   <img src="docs/assets/screenshot-hero.png" alt="Clipboard history opened next to the text cursor in a notes app" width="820">
 </p>
 
-<p align="center"><b>Follows your theme — dark and light</b></p>
+<p align="center"><b>Follows your theme - dark and light</b></p>
 <p align="center">
   <img src="docs/assets/themes.png" alt="Dark and light themes side by side" width="820">
 </p>
 
-<p align="center"><b>Emoji, Kaomoji and Symbols — just like Windows 11</b></p>
+<p align="center"><b>Emoji, Kaomoji and Symbols - just like Windows 11</b></p>
 <p align="center">
   <img src="docs/assets/tabs.png" alt="Emoji, Kaomoji and Symbols tabs" width="900">
 </p>
@@ -161,7 +161,7 @@ flowchart LR
     E -->|virtual Ctrl+V| F[Focused app pastes it]
 ```
 
-- **`history.js`** listens to GNOME's clipboard selection, de-duplicates entries, stores images as files and saves everything to `~/.local/share/win-clipboard/` (`chmod 700`). At startup and every 10 minutes it deletes unpinned entries older than 24 hours — from the list, `history.json` and the image folder.
+- **`history.js`** listens to GNOME's clipboard selection, de-duplicates entries, stores images as files and saves everything to `~/.local/share/win-clipboard/` (`chmod 700`). At startup and every 10 minutes it deletes unpinned entries older than 24 hours - from the list, `history.json` and the image folder.
 - **`popup.js`** is the panel: tabs, search, cards, grids and keyboard navigation, built with GNOME Shell's own toolkit (St).
 - **`extension.js`** registers the shortcut, places the panel at the text cursor, and pastes by sending <kbd>Ctrl</kbd>+<kbd>V</kbd> (or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> in terminals) through a virtual keyboard.
 
@@ -187,7 +187,7 @@ Stock GNOME also binds <kbd>Super</kbd>+<kbd>V</kbd> to the notification list. C
 <summary><b>An app didn't receive the paste.</b></summary>
 
 Auto-paste presses <kbd>Ctrl</kbd>+<kbd>V</kbd> for you (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> in known terminals).
-If an app uses a different paste shortcut, turn off *Paste automatically* — the item is still
+If an app uses a different paste shortcut, turn off *Paste automatically* - the item is still
 copied and you can paste it yourself.
 </details>
 
@@ -202,21 +202,21 @@ Plain text and images are kept. Formatting (HTML / rich text) is not.
 
 Unpinned items are deleted automatically **24 hours** after you last copied them (text and images).
 The cleanup runs when the extension starts and every 10 minutes while it runs. **Pinned items are
-never deleted automatically** — only by unpinning/deleting them or with **Clear all**. Copying or
+never deleted automatically** - only by unpinning/deleting them or with **Clear all**. Copying or
 pasting an item again moves it to the top and restarts its 24 hours.
 </details>
 
 <details>
 <summary><b>Where is my history stored? How do I wipe it?</b></summary>
 
-In `~/.local/share/win-clipboard/`. Use **Clear all** in the panel — it asks for confirmation, then
-deletes **everything, including pinned items** — or run `./uninstall.sh --purge`.
+In `~/.local/share/win-clipboard/`. Use **Clear all** in the panel - it asks for confirmation, then
+deletes **everything, including pinned items** - or run `./uninstall.sh --purge`.
 </details>
 
 <details>
 <summary><b>Does it work on KDE, XFCE or Ubuntu 22.04?</b></summary>
 
-No — it needs GNOME Shell 45 or newer. KDE Plasma already has a built-in clipboard history
+No - it needs GNOME Shell 45 or newer. KDE Plasma already has a built-in clipboard history
 (<kbd>Meta</kbd>+<kbd>V</kbd>).
 </details>
 
@@ -264,7 +264,7 @@ distributions are very welcome.
 
 ## 📄 License
 
-[GPL-2.0-or-later](LICENSE) — like GNOME Shell itself.
+[GPL-2.0-or-later](LICENSE) - like GNOME Shell itself.
 
 <p align="center">
   <img src="docs/assets/logo-128.png" width="64" alt="Clipboard Linux logo"><br>
