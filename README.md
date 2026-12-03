@@ -1,3 +1,5 @@
+# Clipboard Linux — Windows-style Clipboard History for Linux (GNOME)
+
 <p align="center">
   <img src="docs/assets/banner.png" alt="Clipboard Linux — Windows-style clipboard history for GNOME" width="100%">
 </p>
@@ -37,6 +39,8 @@ with the shortcut Windows users already have in their fingers: **<kbd>Super</kbd
 It is a native GNOME Shell extension, so it works on **Wayland and X11**, opens instantly
 next to your text cursor, and pastes straight into the app you were using. No background
 daemon, no tray icon, no setup.
+
+> **Clipboard Linux** is the **clipboard manager for Linux** that works exactly like the Windows clipboard history (Win+V). If you switched from Windows to Ubuntu, Fedora or any other GNOME-based distro and missed pressing <kbd>Super</kbd>+<kbd>V</kbd> — this extension brings that back.
 
 ## 🚀 Features
 
